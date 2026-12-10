@@ -10,3 +10,5 @@ candidates.json
 tests
 node_modules
 __pycache__
+.env
+.env.local
