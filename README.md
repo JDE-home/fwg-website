@@ -1,44 +1,69 @@
-# FWG Oelde – Website-Entwurf
+# FWG Oelde – Website
 
-Statische, responsive Website (HTML/CSS/JS, keine Build-Abhängigkeiten im Betrieb).
+Statische, responsive Website mit einem PHP-Kontaktformular, als Docker-Container für [Sliplane](https://sliplane.io).
 
-- Seiten: Start, Über uns, Unser Team, Programm, Aktuelles, Termine, Mitmachen, Kontakt, Impressum, Datenschutz
-- Neu generieren: `python3 tools_avatars.py && python3 build.py` (Inhalte in `build.py`, Personen in `people.json`)
-- Vorschau: `python3 -m http.server` und `index.html` öffnen
+- Seiten: Start, Über uns, Unser Team, Programm, Aktuelles, Termine, Mitmachen, Kontakt, Impressum, Datenschutz, dazu Artikelseiten und die versteckte Kandidatenübersicht
+- Kein Passwortschutz mehr. Die Seite ist öffentlich erreichbar, aber standardmäßig per `noindex` für Suchmaschinen gesperrt (siehe „Livegang“).
 
-**Hinweis:** Porträts sind illustrierte Platzhalter. Namen/Funktionen (außer Vorsitzender B. Poppenberg), Termine, News, Adresse und Kontaktdaten sind Beispieldaten. Inhalte stammen sinngemäß aus öffentlichen Suchergebnissen zur FWG-Website (diese war aus der Entwicklungsumgebung nicht direkt abrufbar) und sind vor Veröffentlichung abzugleichen.
+**Hinweis:** Porträts sind illustrierte Platzhalter. Impressum und Datenschutz sind Entwürfe und müssen vor der Veröffentlichung rechtlich geprüft werden (Platzhalter in eckigen Klammern).
+
+## Inhalte pflegen
+
+Die HTML-Seiten werden aus `build.py` erzeugt und sind im Repo eingecheckt:
+
+```
+python3 tools_avatars.py && python3 build.py
+```
+
+Personen stehen in `people.json`, Kandidaten 2025 in `candidates.json`. Nach Änderungen neu bauen und die geänderten `.html`-Dateien mit committen. Der Container liefert nur die fertigen Dateien aus, Python wird dort nicht gebraucht.
+
+### Kandidatenübersicht 2025 (versteckte Seite)
+
+`kandidaten-2025.html` erscheint nicht in Navigation oder Footer und ist per `noindex` ausgenommen. Erreichbar ist sie nur über die Karte „Wer hinter dem Programm steht“ im Abschnitt „Programm 2025“. Daten: Wahlbezirk, Name, Kernaussage, Themen, `gewaehlt` (true/false) und optional `photo` (Pfad zu einem Bild).
+
+## Deployment auf Sliplane
+
+Das `Dockerfile` baut auf `php:8.3-apache` auf. Es liefert die Seiten aus, führt `api/contact.php` aus und setzt Sicherheits-Header, Kompression und Caching (`docker/apache.conf`). Interne Dateien (`config.php`, Skripte, JSON-Rohdaten) werden weder ins Image kopiert (`.dockerignore`) noch ausgeliefert.
+
+**Einrichten (die Bezeichnungen in der Oberfläche können leicht abweichen):**
+
+1. Sliplane → Service aus dem **GitHub-Repository** `JDE-home/fwg-website` anlegen, Branch `main`, Dockerfile `Dockerfile`.
+2. **Port: `80`** (der Container lauscht dort) und **Health-Check-Pfad `/`**.
+3. **Umgebungsvariablen** setzen (siehe Tabelle).
+4. Eigene Domain im Service eintragen und beim Domain-Anbieter per DNS auf Sliplane zeigen lassen.
+5. Bei [Resend](https://resend.com) die Domain `fwg-oelde.de` verifizieren, damit `CONTACT_FROM` als Absender erlaubt ist.
+
+| Variable | Pflicht | Bedeutung |
+|---|---|---|
+| `RESEND_API_KEY` | ja | API-Key von Resend. Ohne ihn antwortet das Formular mit „noch nicht eingerichtet“. Nur in Sliplane eintragen, nie ins Repo. |
+| `CONTACT_TO` | nein | Empfänger der Nachrichten, Standard `info@fwg-oelde.de` |
+| `CONTACT_FROM` | nein | Absender, Standard `FWG Oelde Website <kontakt@fwg-oelde.de>` (Domain muss bei Resend verifiziert sein) |
+| `ALLOW_INDEXING` | nein | `true` erlaubt Suchmaschinen (Livegang). Standard `false` sendet `X-Robots-Tag: noindex, nofollow`. |
+| `ALLOWED_HOST` | nein | Erlaubter Host für Formular-Anfragen, falls er vom Aufruf-Host abweicht |
+| `TRUST_PROXY` | nein | Standard `1`: Client-IP für das Rate-Limit aus dem letzten `X-Forwarded-For`-Eintrag (der Proxy hängt ihn an) |
+| `CONTACT_MAX_PER_HOUR` | nein | Nachrichten pro IP und Stunde, Standard `5` |
+
+Änderungen an Variablen wirken nach einem Neustart bzw. neuen Deployment des Services.
+
+### Livegang
+
+1. Inhalte prüfen (Platzhalter in Impressum, Datenschutz und Kontakt, echte Fotos, Texte).
+2. `ALLOW_INDEXING=true` setzen und den Service neu starten. Die `kandidaten-2025.html` und `404.html` bleiben unabhängig davon per `<meta name="robots" content="noindex">` ausgenommen.
+3. Bei Bedarf eine `robots.txt` und Sitemap ergänzen.
 
 ## Kontaktformular
 
-Die Formulare auf `kontakt.html` und `mitmachen.html` senden per `fetch` an `api/contact.php`, das die Nachricht per `mail()` an die Adresse in `api/config.php` verschickt (Voraussetzung: Hosting mit PHP ≥ 8.1 und funktionierendem Mailversand).
+Die Formulare auf `kontakt.html` und `mitmachen.html` senden per `fetch` an `api/contact.php`. Die Funktion prüft die Eingaben und verschickt die Nachricht über die Resend-API an `CONTACT_TO`, es werden keine Nachrichten gespeichert. Schutz: Honeypot-Feld, Mindestzeit, Rate-Limit pro IP (nur gehasht im Temp-Verzeichnis des Containers), Herkunftsprüfung, Datenschutz-Checkbox. Fehler stehen ohne Nachrichteninhalt im Container-Log.
 
-- Vor dem Livegang `api/config.php` prüfen: Empfänger (`to`) und Absender (`from`, muss zur Domain des Hostings passen, damit Mails nicht als Spam landen).
-- Schutz: Honeypot-Feld, Mindestzeit, Rate-Limit pro IP (nur gehasht im Temp-Verzeichnis), Herkunftsprüfung, Schutz vor Header-Injection, Datenschutz-Checkbox. Es werden keine Nachrichten gespeichert.
-- Lokal testen: `php -S 127.0.0.1:8001` im Projektordner (für echten Mailversand muss `sendmail_path` konfiguriert sein).
-- Datenschutzerklärung und Impressum sind Entwürfe und müssen rechtlich geprüft werden.
+## Lokal testen
 
-## Passwortschutz (Vercel)
+Tests (braucht Node ≥ 20 und PHP mit curl, keine Abhängigkeiten): `node --test tests/*.test.mjs`. Sie starten PHP und eine Attrappe der Resend-API und prüfen das Formular (Validierung, Bot-Schutz, Rate-Limit, Proxy-Header, Fehlerfälle).
 
-Der Schutz arbeitet mit einer Login-Seite und einem Cookie, wie bei Finanzkonzepte Desel:
+Image bauen und starten:
 
-- `login.html` ist die Anmeldeseite, sie schickt das Passwort an `api/login.js`.
-- `api/login.js` prüft das Passwort und setzt bei Erfolg das Cookie `fwg_auth` (7 Tage, `HttpOnly`, `Secure`, `SameSite=Lax`).
-- `middleware.js` leitet alle Seiten ohne gültiges Cookie auf `/login.html` um. Öffentlich bleiben Login, Impressum, Datenschutz und `assets/`.
-- `auth.js` enthält die gemeinsame Token-Logik. Das Passwort steht nie im Code.
+```
+docker build -t fwg-website .
+docker run --rm -p 8080:80 -e RESEND_API_KEY=re_xxx fwg-website
+```
 
-**Einrichten:**
-1. In Vercel: **Project → Settings → Environment Variables** → `SITE_PASSWORD` mit dem gewünschten Passwort anlegen (Production und Preview).
-2. **Neu deployen** (Variablen gelten erst für neue Deployments).
-3. Beim Aufruf erscheint die Login-Seite. Wird das Passwort geändert, müssen sich alle erneut anmelden.
-
-Ist `SITE_PASSWORD` nicht gesetzt, bleibt die Seite gesperrt. Lokal testen: `npm install`, `npm test` (Tests für Login und Middleware), `npx vercel dev`.
-
-`vercel.json` setzt die Region Frankfurt und den Header `X-Robots-Tag: noindex`. `.vercelignore` schließt Build-Werkzeuge, Rohdaten, Tests und das PHP-Formular vom Deployment aus.
-
-**Passwortschutz abschalten (Livegang):** `middleware.js`, `auth.js`, `api/login.js` und `login.html` löschen, den Header `X-Robots-Tag` in `vercel.json` entfernen und in `build.py` den Absatz „Passwortgeschützter Bereich“ der Datenschutzerklärung streichen (danach `python3 build.py`). Nur die Variable zu löschen reicht nicht, ohne `SITE_PASSWORD` bleibt die Seite gesperrt, solange `middleware.js` existiert.
-
-## Kandidatenübersicht 2025 (versteckte Seite)
-
-`kandidaten-2025.html` erscheint **nicht** in Navigation oder Footer und ist per `noindex` von Suchmaschinen ausgenommen. Erreichbar ist sie nur über die Karte „Wer hinter dem Programm steht“ am Ende des Abschnitts „Programm 2025“ auf `programm.html`.
-
-Die Inhalte kommen aus `candidates.json` (Stand 14.11.2026, Kernaussagen gekürzt, Themen von uns zugeordnet): Wahlbezirk, Name, Kernaussage, Themen, `gewaehlt` (true/false) und optional `photo` (Pfad zu einem Bild; aktuell noch leer). Einträge ohne Kernaussage werden mit einem Hinweis angezeigt. Nach dem Ändern `python3 build.py` ausführen.
+Danach unter <http://localhost:8080> öffnen. Nur zum Anschauen ohne Formular reicht auch `python3 -m http.server`.
