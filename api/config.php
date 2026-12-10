@@ -1,11 +1,16 @@
 <?php
-// Einstellungen für das Kontaktformular – hier anpassen.
+// Einstellungen für das Kontaktformular. Alles wird über Umgebungsvariablen gesteuert
+// (auf Sliplane: Service → Environment). Der API-Key gehört NIE in den Code.
+$env = static fn (string $k, string $default = ''): string => (($v = getenv($k)) !== false && $v !== '') ? $v : $default;
+
 return [
-    'to'        => 'info@fwg-oelde.de',     // Empfänger der Nachrichten
-    'from'      => 'noreply@fwg-oelde.de',  // Absender: muss zur Domain des Hostings gehören (SPF/DKIM)
-    'site_name' => 'FWG Oelde',
-    'min_seconds' => 3,                     // Mindestzeit zwischen Seitenaufruf und Absenden (Bot-Schutz)
-    'max_per_hour' => 5,                    // Nachrichten pro IP und Stunde
-    'allowed_origin' => '',                 // optional, z. B. 'https://www.fwg-oelde.de'; leer = gleiche Domain
-    'log_file' => '',                       // optional: Pfad für Fehlerprotokoll (ohne Nachrichteninhalt)
+    'resend_api_key' => $env('RESEND_API_KEY'),                                   // Pflicht, geheim
+    'resend_url'     => $env('RESEND_API_URL', 'https://api.resend.com/emails'),  // nur für Tests ändern
+    'to'             => $env('CONTACT_TO', 'info@fwg-oelde.de'),                  // Empfänger der Nachrichten
+    'from'           => $env('CONTACT_FROM', 'FWG Oelde Website <kontakt@fwg-oelde.de>'), // Domain muss bei Resend verifiziert sein
+    'site_name'      => 'FWG Oelde',
+    'min_seconds'    => 3,                                                        // Mindestzeit zwischen Seitenaufruf und Absenden (Bot-Schutz)
+    'max_per_hour'   => (int) $env('CONTACT_MAX_PER_HOUR', '5'),                  // Nachrichten pro IP und Stunde
+    'trust_proxy'    => $env('TRUST_PROXY', '1') === '1',                         // hinter dem Sliplane-Proxy: Client-IP aus X-Forwarded-For
+    'allowed_host'   => $env('ALLOWED_HOST'),                                     // optional, z. B. 'www.fwg-oelde.de'; leer = Host der Anfrage
 ];

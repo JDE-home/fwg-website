@@ -1,0 +1,18 @@
+# FWG Oelde: statische Website plus PHP-Kontaktformular (api/contact.php) in einem Container.
+# Für Sliplane: Der Container lauscht auf Port 80, in Sliplane PORT=80 und Health-Check-Pfad / einstellen.
+FROM php:8.3-apache
+
+# Standard: nicht indexieren. Zum Livegang in Sliplane ALLOW_INDEXING=true setzen.
+ENV ALLOW_INDEXING=false
+
+RUN a2enmod headers expires deflate rewrite \
+ && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+COPY docker/apache.conf /etc/apache2/conf-available/fwg.conf
+RUN a2enconf fwg
+
+# Website (siehe .dockerignore: Build-Werkzeuge, Rohdaten und Tests bleiben draußen)
+COPY . /var/www/html/
+RUN rm -rf /var/www/html/docker /var/www/html/Dockerfile
+
+EXPOSE 80

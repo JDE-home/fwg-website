@@ -1,0 +1,14 @@
+.git
+.gitignore
+.dockerignore
+Dockerfile
+README.md
+build.py
+tools_avatars.py
+people.json
+candidates.json
+tests
+node_modules
+__pycache__
+.env
+.env.local

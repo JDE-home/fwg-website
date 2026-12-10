@@ -7,7 +7,7 @@ CAND = json.load(open("candidates.json", encoding="utf-8"))
 cand_themes = sorted({t for c in CAND["kandidaten"] for t in c.get("themes", [])})
 cand_count = len(CAND["kandidaten"]); cand_won = sum(1 for c in CAND["kandidaten"] if c.get("gewaehlt"))
 # Seiten, die nicht in der Navigation auftauchen und nicht indexiert werden sollen
-NOINDEX = {"kandidaten-2025.html"}
+NOINDEX = {"kandidaten-2025.html", "404.html"}
 NAV_ACTIVE = {"kandidaten-2025.html": "programm.html"}  # welcher Menüpunkt dabei markiert wird
 
 def layout(fn, title, body, desc):
@@ -18,7 +18,7 @@ def layout(fn, title, body, desc):
     return f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} – FWG Oelde</title><meta name="description" content="{desc}">
-<meta name="theme-color" content="#29488b">{'<meta name="robots" content="noindex, nofollow">' if fn in NOINDEX else ""}
+<meta name="theme-color" content="#29488b">{'<base href="/">' if fn=="404.html" else ""}{'<meta name="robots" content="noindex, nofollow">' if fn in NOINDEX else ""}
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -354,8 +354,9 @@ pages["kontakt.html"] = ("Kontakt","Kontakt zur FWG Oelde.", hero("Kontakt","Wir
 <li><div class="icon">📘</div><div><b>Facebook</b><br><a href="https://www.facebook.com/FWGOelde/">facebook.com/FWGOelde</a></div></li></ul></div>
 <div class="card reveal">{contact_form("kontakt","btn-dark")}</div></div></section>''')
 
+pages["404.html"] = ("Seite nicht gefunden","Diese Seite gibt es nicht.", hero("Fehler 404","Seite nicht gefunden","Die gesuchte Seite gibt es nicht oder nicht mehr.")+'<section><div class="container"><p><a class="btn btn-dark" href="/index.html">← Zur Startseite</a></p></div></section>')
 pages["impressum.html"] = ("Impressum","Impressum der FWG Oelde.", hero("Rechtliches","Impressum","")+'<section><div class="container prose"><h2>Angaben gemäß § 5 DDG</h2><p>FWG Oelde e. V.<br>[Anschrift]<br>59302 Oelde</p><p>Vereinsregister: VR 70744, Registergericht: [ergänzen]</p><h2>Vertreten durch</h2><p>Bernhard Poppenberg, Vorsitzender</p><h2>Kontakt</h2><p>E-Mail: info@fwg-oelde.de</p><p class="note">Entwurf – bitte rechtlich prüfen und vervollständigen.</p></div></section>')
-pages["datenschutz.html"] = ("Datenschutz","Datenschutzerklärung der FWG Oelde.", hero("Rechtliches","Datenschutz","")+'<section><div class="container prose"><h2>Verantwortlicher</h2><p>FWG Oelde e. V., [Anschrift], E-Mail: info@fwg-oelde.de</p><h2>Kontaktformulare</h2><p>Wenn Sie uns über das Kontakt- oder Mitmachen-Formular schreiben, verarbeiten wir Ihren Namen, Ihre E-Mail-Adresse, optional Ihre Telefonnummer und Ihre Nachricht, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. a und b DSGVO). Die Daten werden per E-Mail an uns übermittelt und nicht auf dem Webserver gespeichert. Wir löschen sie, sobald die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten bestehen. Zum Schutz vor Missbrauch wird kurzzeitig eine gekürzte Prüfsumme Ihrer IP-Adresse zur Mengenbegrenzung zwischengespeichert.</p><h2>Schriftarten</h2><p>Diese Seite lädt Schriftarten von Google Fonts. Für eine datenschutzfreundliche Variante sollten die Fonts lokal eingebunden werden.</p><h2>Ihre Rechte</h2><p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei einer Aufsichtsbehörde.</p><p class="note">Entwurf – vor Veröffentlichung rechtlich prüfen.</p></div></section>')
+pages["datenschutz.html"] = ("Datenschutz","Datenschutzerklärung der FWG Oelde.", hero("Rechtliches","Datenschutz","")+'<section><div class="container prose"><h2>Verantwortlicher</h2><p>FWG Oelde e. V., [Anschrift], E-Mail: info@fwg-oelde.de</p><h2>Kontaktformulare</h2><p>Wenn Sie uns über das Kontakt- oder Mitmachen-Formular schreiben, verarbeiten wir Ihren Namen, Ihre E-Mail-Adresse, optional Ihre Telefonnummer und Ihre Nachricht, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. a und b DSGVO). Die Nachricht wird über unseren Server und den E-Mail-Dienst Resend (Resend, Inc., USA) als Auftragsverarbeiter an unser Postfach zugestellt und nicht auf dem Webserver gespeichert. [Angaben zu Auftragsverarbeitung und Drittlandübermittlung ergänzen] Wir löschen sie, sobald die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten bestehen. Zum Schutz vor Missbrauch wird kurzzeitig eine gekürzte Prüfsumme Ihrer IP-Adresse zur Mengenbegrenzung zwischengespeichert.</p><h2>Hosting</h2><p>Diese Website wird bei Sliplane gehostet. Beim Aufruf verarbeitet der Server technisch notwendige Zugriffsdaten (IP-Adresse, Zeitpunkt, aufgerufene Seite, Browserkennung) in Server-Logdateien. [Standort des Servers und Auftragsverarbeitung ergänzen]</p><h2>Schriftarten</h2><p>Diese Seite lädt Schriftarten von Google Fonts. Für eine datenschutzfreundliche Variante sollten die Fonts lokal eingebunden werden.</p><h2>Ihre Rechte</h2><p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei einer Aufsichtsbehörde.</p><p class="note">Entwurf – vor Veröffentlichung rechtlich prüfen.</p></div></section>')
 
 for fn,(t,d,b) in pages.items():
     open(fn,"w",encoding="utf-8").write(layout(fn,t,b,d))
