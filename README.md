@@ -37,6 +37,16 @@ Ist `SITE_PASSWORD` nicht gesetzt, bleibt die Seite gesperrt. Lokal testen: `npm
 
 **Passwortschutz abschalten (Livegang):** `middleware.js`, `auth.js`, `api/login.js` und `login.html` löschen, den Header `X-Robots-Tag` in `vercel.json` entfernen und in `build.py` den Absatz „Passwortgeschützter Bereich“ der Datenschutzerklärung streichen (danach `python3 build.py`). Nur die Variable zu löschen reicht nicht, ohne `SITE_PASSWORD` bleibt die Seite gesperrt, solange `middleware.js` existiert.
 
+## Hosting mit Docker (Sliplane)
+
+`Dockerfile` und `server.mjs` ersetzen die Vercel-Plattform: `server.mjs` (Node, ohne Abhängigkeiten) liefert die HTML-Seiten und `assets/` aus, schützt sie wie `middleware.js` per Login-Cookie und beantwortet `POST /api/login` mit `api/login.js`. Quellcode, Rohdaten und Werkzeuge werden nicht ausgeliefert. `/healthz` dient als Healthcheck.
+
+**Sliplane:** Service aus diesem Repo anlegen (Dockerfile im Hauptordner), öffentlich, HTTP, Healthcheck-Pfad `/healthz`, Umgebungsvariable `SITE_PASSWORD` setzen. Den Port gibt Sliplane über `PORT` vor (Standard 3000). Danach unter **Domains** die eigene Domain eintragen und die angezeigten DNS-Einträge bei INWX anlegen.
+
+Lokal testen: `SITE_PASSWORD=test node server.mjs` und http://localhost:3000 öffnen.
+
+Das PHP-Kontaktformular (`api/contact.php`) läuft im Container nicht mit; dafür bräuchte es einen Mailversand per SMTP.
+
 ## Kandidatenübersicht 2025 (versteckte Seite)
 
 `kandidaten-2025.html` erscheint **nicht** in Navigation oder Footer und ist per `noindex` von Suchmaschinen ausgenommen. Erreichbar ist sie nur über die Karte „Wer hinter dem Programm steht“ am Ende des Abschnitts „Programm 2025“ auf `programm.html`.

@@ -9,3 +9,7 @@ tests/
 api/contact.php
 api/config.php
 api/.htaccess
+# Docker-Betrieb (Sliplane), auf Vercel nicht gebraucht
+Dockerfile
+.dockerignore
+server.mjs
