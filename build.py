@@ -1,6 +1,7 @@
-"""Generiert die statische FWG-Oelde-Website: python3 tools_avatars.py && python3 build.py"""
-import json
+"""Generiert die statische FWG-Oelde-Website: python3 build.py (Zeichnungen: python3 tools_avatars.py, Teamfotos: python3 tools_teamfotos.py)"""
+import json, os, re
 P = {p["id"]: p for p in json.load(open("people.json", encoding="utf-8"))}
+TEAM = [p for p in P.values() if p.get("ausschuesse")]  # Team-Seite: Reihenfolge wie in people.json
 NAV = [("index.html","Start"),("ueber-uns.html","Über uns"),("ratsmitglieder.html","Unser Team"),("programm.html","Programm"),("aktuelles.html","Aktuelles"),("termine.html","Termine")]
 MOTTO = "Gemeinschaft fördern. Bürgernähe leben. Zukunft gestalten."
 CAND = json.load(open("candidates.json", encoding="utf-8"))
@@ -34,7 +35,7 @@ def layout(fn, title, body, desc):
 <div><h4>Entdecken</h4><a href="ueber-uns.html">Über uns</a><a href="ratsmitglieder.html">Unser Team</a><a href="programm.html">Programm</a></div>
 <div><h4>Aktiv werden</h4><a href="aktuelles.html">Aktuelles</a><a href="termine.html">Termine</a><a href="mitmachen.html">Mitmachen &amp; Spenden</a><a href="kontakt.html">Kontakt</a></div>
 <div><h4>Rechtliches</h4><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
-</div><div class="bottom"><span>© 2026 FWG Oelde e. V. · Entwurf – Porträts sind Platzhalter</span><span>lokal engagiert</span></div></div></footer>
+</div><div class="bottom"><span>© 2026 FWG Oelde e. V. · Entwurf</span><span>lokal engagiert</span></div></div></footer>
 <script src="assets/js/main.js"></script></body></html>'''
 
 def hero(eyebrow, h, p): return f'<div class="page-hero"><div class="container"><span class="eyebrow">{eyebrow}</span><h1>{h}</h1><p>{p}</p></div></div>'
@@ -43,7 +44,46 @@ def contact_line(p):
     if p.get("phone"): c.append(f'<a href="tel:{p["phone"].replace(" ","").replace("/","")}">📞 {p["phone"]}</a>')
     if p.get("email"): c.append(f'<a href="mailto:{p["email"]}">✉️ {p["email"]}</a>')
     return f'<div class="contact-line">{"".join(c)}</div>' if c else ""
-def person(p): return f'<article class="person reveal"><div class="ph"><img src="assets/img/team/{p["id"]}.svg" alt="Platzhalter-Porträt von {p["name"]}"><span class="tag">{p["tag"]}</span></div><div class="info"><h3>{p["name"]}</h3><div class="role">{p["role"]}</div><p>{p["bio"]}</p>{contact_line(p)}</div></article>'
+def photo(p):
+    """Foto (assets/img/team/foto/<id>.jpg), sonst gezeichnetes Porträt (nur mit "look"), sonst None."""
+    f = f"assets/img/team/foto/{p['id']}.jpg"
+    if os.path.exists(f): return f
+    return f"assets/img/team/{p['id']}.svg" if p.get("look") else None
+def initials(name):
+    w = name.split()
+    return (w[0][0] + w[-1][0]).upper()
+def portrait(p):
+    src = photo(p)
+    if src: return f'<img src="{src}" alt="{p["name"]}">'
+    return f'<div class="ph-init" role="img" aria-label="{p["name"]}, Foto folgt"><span class="ph-ini">{initials(p["name"])}</span><span class="ph-sub">Foto folgt</span></div>'
+def person(p):
+    tag = f'<span class="tag">{p["tag"]}</span>' if p.get("tag") else ""
+    bio = f'<p>{p["bio"]}</p>' if p.get("bio") else ""
+    return f'<article class="person reveal"><div class="ph">{portrait(p)}{tag}</div><div class="info"><h3>{p["name"]}</h3><div class="role">{p["role"]}</div>{bio}{contact_line(p)}</div></article>'
+
+# Weiche Trennzeichen, damit lange Wörter in schmalen Karten umbrechen statt überzustehen
+SHY = {"Fraktionsvorsitzender": "Fraktions&shy;vorsitzender", "Rechnungsprüfung": "Rechnungs&shy;prüfung", "Sünninghausen": "Sünning&shy;hausen",
+       "Hauptausschuss": "Haupt&shy;ausschuss", "Wahlausschuss": "Wahl&shy;ausschuss", "Wahlprüfung": "Wahl&shy;prüfung",
+       "Volkshochschule": "Volks&shy;hoch&shy;schule", "Jugendhilfe": "Jugend&shy;hilfe", "Kirchspiel": "Kirch&shy;spiel", "Sachkundiger": "Sach&shy;kundiger"}
+def shy(text):
+    for k, v in SHY.items(): text = text.replace(k, v)
+    return text
+def ausschuss_pill(a):
+    _, label, art = a
+    label = shy(label)
+    if art == "vorsitz": return f'<span class="pill info">{label} (Vorsitz)</span>'
+    if art == "vertretung": return f'<span class="pill vert">{label} (Vertretung)</span>'
+    return f'<span class="pill info">{label}</span>'
+def team_card(p):
+    keys = " ".join(dict.fromkeys(a[0] for a in p["ausschuesse"]))
+    pills = "".join(ausschuss_pill(a) for a in p["ausschuesse"])
+    return (f'<article class="tcard reveal" data-gruppe="{p["gruppe"]}" data-keys="{keys}"><div class="tph">{portrait(p)}</div>'
+            f'<div class="tbody"><h3>{p["name"]}</h3><div class="role">{shy(p["role"])}</div><div class="tpills">{pills}</div>{contact_line(p)}</div></article>')
+TEAM_FILTER = [("Alle", "", ""), ("Im Rat", "rat", ""), ("Sachkundige Bürger", "skb", ""), ("Soziales", "", "sozial"), ("Schule", "", "schule"),
+               ("Planung", "", "planung"), ("Umwelt", "", "umwelt"), ("Finanzen", "", "finanzen"), ("Ortsteile", "", "lette stromberg suenn kirch")]
+def team_filter_buttons():
+    return "".join(f'<button type="button" class="chip{" on" if i == 0 else ""}" aria-pressed="{"true" if i == 0 else "false"}" data-gruppe="{g}" data-keys="{k}">{label}</button>'
+                   for i, (label, g, k) in enumerate(TEAM_FILTER))
 def band(t, s, href, label): return f'<section style="padding-top:0"><div class="container"><div class="band reveal"><div><h2>{t}</h2><p style="margin:.5rem 0 0">{s}</p></div><a class="btn btn-dark" href="{href}">{label} →</a></div></div></section>'
 def card(i,t,d,l=None): return f'<div class="card reveal"><div class="icon">{i}</div><h3>{t}</h3><p>{d}</p>{f"<a class=more href={l}>Mehr erfahren →</a>" if l else ""}</div>'
 def ul(items): return '<ul class="checks">'+"".join(f"<li>{i}</li>" for i in items)+"</ul>"
@@ -83,7 +123,7 @@ def contact_form(kind, submit_cls="btn-primary"):
 VORSTAND = [dict(P[i], tag="Vorstand", role=r, bio=b) for i,r,b in [
  ("poppenberg","1. Vorsitzender","Seit 2026 einstimmig gewählt, Nachfolger von Friedhelm Hoberg. Ratsmitglied mit Schwerpunkt Umwelt, Energie und Mobilität."),
  ("hakenholt","Stellv. Vorsitzender","Beisitzer, jetzt stellvertretender Vorsitzender. Sachkundiger Bürger aus Lette."),
- ("fertich","Kassierer","Verwaltet die Vereinsfinanzen. Sachkundiger Bürger für Schule, Kultur und Sport."),
+ ("fertich","Kassierer","Verwaltet die Vereinsfinanzen. Vertretung im Planungsausschuss."),
  ("soldat","Schriftführer","Führt das Protokoll des Vereins.")]]
 THUMB_ALT = {"assets/img/news/gruppe.jpg": "Gruppenfoto der Teilnehmenden der Mitgliederversammlung vor dem Sportlerheim Lette", "assets/img/news/haushaltsberatungen-2026.jpg": "Gruppenbild vor einem Gebäude, eine Person hält den Entwurf des Produkthaushalts 2027"}
 def thumb(e,c):
@@ -161,7 +201,7 @@ pages["index.html"] = ("Start","Die Freie Wählergemeinschaft Oelde: unabhängig
 <h1><em>Bürgernah</em> in Oelde.</h1>
 <p>Unabhängig, überparteilich und ohne Fraktionszwang: Wir sind Bürgerinnen und Bürger, die Oelde, Lette, Stromberg und Sünninghausen mit Sachverstand und Herz mitgestalten.</p>
 <div class="actions"><a class="btn btn-primary" href="programm.html">Unser Programm →</a><a class="btn btn-ghost" href="ratsmitglieder.html">Das Team kennenlernen</a></div><span class="motto">{MOTTO}</span></div>
-<div class="hero-stack"><img src="assets/img/team/retzlaff.svg" alt="Platzhalter-Porträt Thorsten Retzlaff"><img src="assets/img/team/steuer.svg" alt="Platzhalter-Porträt Manuela Steuer"><img src="assets/img/team/knop.svg" alt="Platzhalter-Porträt Felix Knop"><div class="badge"><b>30+</b>Jahre im Rat</div></div>
+<div class="hero-stack">{portrait(P["retzlaff"])}{portrait(P["steuer"])}{portrait(P["knop"])}<div class="badge"><b>30+</b>Jahre im Rat</div></div>
 </div></div>
 <div class="container"><div class="stats">
 <div class="stat"><b>1994</b><span>gegründet</span></div><div class="stat"><b data-count="5">0</b><span>Sitze im Stadtrat</span></div><div class="stat"><b data-count="4">0</b><span>Stadtteile im Blick</span></div><div class="stat"><b>0</b><span>Fraktionszwang</span></div></div></div>
@@ -195,14 +235,16 @@ pages["ueber-uns.html"] = ("Über uns","Die FWG Oelde: unabhängige Wählergemei
 <div class="grid g2" style="margin-top:1.4rem">{card("📜","Satzung in Kürze","Eingetragener Verein (VR 70744). Zweck ist die Teilnahme an Kommunal- und Kreistagswahlen mit eigenen Wahlvorschlägen. Mitglied wird, wer mindestens 16 Jahre alt ist und das Grundgesetz anerkennt. Der Vorstand wird für zwei Jahre ehrenamtlich gewählt.")}{card("🏛️","Auch im Kreistag","Dorothea Nienkemper ist Fraktionsvorsitzende der FWG im Kreistag Warendorf. Für die Lokalpolitik in Oelde hat das keine Auswirkungen: Unsere Entscheidungen im Rat der Stadt treffen wir unabhängig.")}</div></div></section>
 {band("Lernen Sie uns kennen.","Persönlich, am Infostand oder bei einem unserer Formate.","termine.html","Treffen &amp; Formate")}''')
 
-# ---------- Team
-frak=[P[k] for k in ("retzlaff","knop","populoh","poppenberg","steuer")]
-sk=[("Soziales, Familien, Senioren · Finanzen · Wirtschaftsförderung",["bless","fibbe","hoberg","aschulz"]),("Umwelt, Energie, Mobilität &amp; Verkehr · Forum",["rdesel","hakenholt","kemper","schestak","specken"]),("Schule, Kultur, Sport · Wirtschaftsförderung",["fertich","haensel","pickenaecker","sumkoetter"])]
-pages["ratsmitglieder.html"] = ("Unser Team","Ratsmitglieder und sachkundige Bürger der FWG Oelde.", hero("Unser Team","Ihre Vertreter im Rat.","Fünf Ratsmitglieder und engagierte sachkundige Bürgerinnen und Bürger aus allen Ortsteilen.")+f'''
-<section><div class="container"><div class="section-head reveal"><span class="eyebrow">Fraktion</span><h2>Im Rat der Stadt Oelde</h2><p class="lead">Die FWG stellt seit der Kommunalwahl 2025 weiterhin fünf der 50 Ratsmitglieder.</p></div><div class="team">{"".join(person(p) for p in frak)}</div>
-<div class="section-head reveal" style="margin-top:4.5rem"><span class="eyebrow">Ausschüsse</span><h2>Sachkundige Bürgerinnen und Bürger</h2><p class="lead">Sie bringen Fachwissen aus Beruf, Verein und Ortsteil in die städtischen Ausschüsse ein.</p></div>
-{"".join(f'<h3 class="reveal" style="margin:2rem 0 1rem;color:var(--orange-d)">{t}</h3><div class="team">{"".join(person(P[i]) for i in ids)}</div>' for t,ids in sk)}
-<p class="note"><b>Hinweis:</b> Alle Porträts sind illustrierte Platzhalter und zeigen nicht das tatsächliche Aussehen. Sie werden durch echte Fotos ersetzt.</p></div></section>''')
+# ---------- Team (filterbare Personenübersicht, Daten aus people.json)
+RIS_URL = "https://sessionnet.owl-it.de/oelde/bi/gr0040.asp"
+pages["ratsmitglieder.html"] = ("Unser Team", "Die Personen der FWG Oelde im Rat und in den Ausschüssen.", hero("Unser Team", "Ihre Vertreter im Rat.", "Alle Gesichter der FWG auf einen Blick: wer im Rat sitzt und wer in den Ausschüssen mitarbeitet.") + f'''
+<section><div class="container">
+<div class="section-head reveal"><span class="eyebrow">Rat und Ausschüsse</span><h2>Lernen Sie uns kennen.</h2><p class="lead">Jede Person steht genau einmal hier, mit allen Ausschüssen, in denen sie mitarbeitet.</p></div>
+<div class="team-filter" role="group" aria-label="Personen filtern">{team_filter_buttons()}</div>
+<p class="team-count" role="status" aria-live="polite">{len(TEAM)} Personen</p>
+<div class="team-grid">{"".join(team_card(p) for p in TEAM)}</div>
+<p class="team-source">Quelle: <a href="{RIS_URL}" target="_blank" rel="noopener">Ratsinformationssystem der Stadt Oelde</a>, Stand 15.12.2026</p>
+</div></section>''')
 
 # ---------- Programm
 fin=[("2015","Ablehnung","no","Streit um die Grundsteuererhöhung; Haushalt von CDU und SPD beschlossen."),

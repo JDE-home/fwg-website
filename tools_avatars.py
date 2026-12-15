@@ -1,10 +1,13 @@
-"""Erzeugt illustrierte Platzhalter-Porträts (SVG) für Ratsmitglieder."""
+"""Erzeugt gezeichnete Porträts (SVG) für Personen mit dem Feld "look" in people.json.
+Aktuell nur Karl-Friedrich Knop (Über-uns-Seite). Alle anderen Personen haben Fotos oder Initialen (siehe tools_teamfotos.py)."""
 import json
 PEOPLE = json.load(open("people.json", encoding="utf-8"))
 BG = [("#1f6f4a","#8fd3a8"),("#e8833a","#ffd1a3"),("#2b5d8a","#a9cdee"),("#7a4aa0","#d9c3ee"),("#c2485b","#f6b9c4"),("#2f8f8f","#a6e3e0")]
 for i,p in enumerate(PEOPLE):
+    if not p.get("look"):
+        continue  # Personen ohne gezeichnetes Porträt überspringen
     skin,hair,cloth,style,glass,beard = p["look"]
-    b1,b2 = BG[i % len(BG)]
+    b1,b2 = BG[p.get("bg", i) % len(BG)]
     hairs = {
      "short": f'<path d="M62 92c-2-34 20-52 48-52s50 18 48 52c-8-18-24-26-48-26s-40 8-48 26z" fill="{hair}"/>',
      "long": f'<path d="M58 100c-6-44 18-64 52-64s58 20 52 64l6 70h-26l-4-60H82l-4 60H52z" fill="{hair}"/>',
@@ -36,4 +39,4 @@ for i,p in enumerate(PEOPLE):
 <path d="M96 138q14 12 28 0" stroke="#7a2e2e" stroke-width="4" fill="none" stroke-linecap="round"/>
 </svg>'''
     open(f"assets/img/team/{p['id']}.svg","w",encoding="utf-8").write(svg)
-print(len(PEOPLE),"Porträts")
+print(sum(1 for p in PEOPLE if p.get("look")),"Porträts")
