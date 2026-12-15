@@ -5,7 +5,7 @@ Statische, responsive Website mit einem PHP-Kontaktformular, als Docker-Containe
 - Seiten: Start, Über uns, Unser Team, Programm, Aktuelles, Termine, Mitmachen, Kontakt, Impressum, Datenschutz, dazu Artikelseiten und die versteckte Kandidatenübersicht
 - Kein Passwortschutz mehr. Die Seite ist öffentlich erreichbar, aber standardmäßig per `noindex` für Suchmaschinen gesperrt (siehe „Livegang“).
 
-**Hinweis:** Porträts sind illustrierte Platzhalter. Impressum und Datenschutz sind Entwürfe und müssen vor der Veröffentlichung rechtlich geprüft werden (Platzhalter in eckigen Klammern).
+**Hinweis:** Die Porträts auf der Team-Seite sind Ausschnitte aus den Kandidatenfotos der Kommunalwahl 2025; die Nutzungsrechte sind vor dem Livegang zu klären. Für drei Personen fehlt noch ein Foto, dort stehen Initialen. Impressum und Datenschutz sind Entwürfe und müssen vor der Veröffentlichung rechtlich geprüft werden (Platzhalter in eckigen Klammern).
 
 ## Inhalte pflegen
 
@@ -16,6 +16,17 @@ python3 tools_avatars.py && python3 build.py
 ```
 
 Personen stehen in `people.json`, Kandidaten 2025 in `candidates.json`. Nach Änderungen neu bauen und die geänderten `.html`-Dateien mit committen. Der Container liefert nur die fertigen Dateien aus, Python wird dort nicht gebraucht.
+
+### Team-Seite pflegen
+
+`ratsmitglieder.html` zeigt jede Person aus `people.json` genau einmal, in der Reihenfolge der Datei. Quelle für Ausschüsse und Rollen ist das Ratsinformationssystem der Stadt Oelde (Stand 15.12.2026). Pro Person:
+
+- `gruppe`: `rat` (im Rat), `skb` (Sachkundiger Bürger) oder `vertretung` (Vertretung im Ausschuss)
+- `role`: Rolle, wie sie auf der Karte steht
+- `ausschuesse`: Liste von `[Filterschlüssel, Anzeigename, Art]`, Art ist `mitglied`, `vorsitz` oder `vertretung`. Gleiche Schlüssel erscheinen im selben Filter (z. B. `suenn` für Sünninghausen). Neue Filter ergänzt man in `TEAM_FILTER` in `build.py`.
+- optional `phone`, `email` (erscheinen auf der Karte), `bio`, `tag` (nur für Start- und Über-uns-Seite)
+
+Ein **Foto** ergänzt man als `assets/img/team/foto/<id>.jpg` (440 × 520 px, Hochformat, Gesicht im oberen Drittel). `build.py` nimmt es automatisch, sonst erscheinen die Initialen mit „Foto folgt“. `python3 tools_teamfotos.py` erzeugt die Ausschnitte aus den Kandidatenbildern (`pip install opencv-python-headless numpy`). Die Zeichnung von Karl-Friedrich Knop (`look` in `people.json`) erzeugt `python3 tools_avatars.py`.
 
 ### Kandidatenübersicht 2025 (versteckte Seite)
 

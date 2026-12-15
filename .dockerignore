@@ -12,3 +12,7 @@ node_modules
 __pycache__
 .env
 .env.local
+tools_kandidatenfotos.py
+kandidatenfotos.csv
+tools_teamfotos.py
+docs
