@@ -10,7 +10,8 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PHP_PORT = 18081, PHP_PORT_NOKEY = 18082, MOCK_PORT = 18083;
+const PHP_PORT = 18081, PHP_PORT_NOKEY = 18082, MOCK_PORT = 18083, PHP_PORT_NOTO = 18084;
+const TO = 'vorstand@example.org', FROM = 'FWG Oelde Website <kontakt@example.org>';
 const tmp = mkdtempSync(join(tmpdir(), 'fwg-test-'));
 const procs = [];
 let mock, resendCalls = [], resendStatus = 200;
@@ -37,9 +38,11 @@ before(async () => {
       res.writeHead(resendStatus, { 'Content-Type': 'application/json' }).end('{"id":"1"}');
     });
   }).listen(MOCK_PORT, '127.0.0.1');
-  startPhp(PHP_PORT, { RESEND_API_KEY: 're_test', RESEND_API_URL: `http://127.0.0.1:${MOCK_PORT}/emails` });
-  startPhp(PHP_PORT_NOKEY, { RESEND_API_KEY: '' });
-  await Promise.all([waitFor(PHP_PORT), waitFor(PHP_PORT_NOKEY)]);
+  const mockUrl = `http://127.0.0.1:${MOCK_PORT}/emails`;
+  startPhp(PHP_PORT, { RESEND_API_KEY: 're_test', RESEND_API_URL: mockUrl, CONTACT_TO: TO, CONTACT_FROM: FROM });
+  startPhp(PHP_PORT_NOKEY, { RESEND_API_KEY: '', RESEND_API_URL: mockUrl, CONTACT_TO: TO, CONTACT_FROM: FROM });
+  startPhp(PHP_PORT_NOTO, { RESEND_API_KEY: 're_test', RESEND_API_URL: mockUrl, CONTACT_TO: '', CONTACT_FROM: '' });
+  await Promise.all([waitFor(PHP_PORT), waitFor(PHP_PORT_NOKEY), waitFor(PHP_PORT_NOTO)]);
 });
 after(() => { procs.forEach((p) => p.kill()); mock.close(); rmSync(tmp, { recursive: true, force: true }); });
 
@@ -64,8 +67,8 @@ test('gültige Nachricht geht an Resend und nutzt Antwortadresse des Absenders',
   assert.equal(resendCalls.length, 1);
   const c = resendCalls[0];
   assert.equal(c.headers.authorization, 'Bearer re_test');
-  assert.deepEqual(c.body.to, ['info@fwg-oelde.de']);
-  assert.equal(c.body.from, 'FWG Oelde Website <kontakt@fwg-oelde.de>');
+  assert.deepEqual(c.body.to, [TO]);
+  assert.equal(c.body.from, FROM);
   assert.equal(c.body.reply_to, 'erika@example.com');
   assert.match(c.body.subject, /Kontaktformular von Erika Muster/);
   assert.match(c.body.text, /Hallo FWG, tolle Arbeit/);
@@ -130,13 +133,20 @@ test('Fehler bei Resend ergibt 502 und verbraucht kein Kontingent', async () => 
   const ip = '198.51.100.20';
   for (let i = 0; i < 7; i++) {
     const r = await post(valid(), { headers: { 'X-Forwarded-For': ip } });
-    assert.equal(r.status, 502); assert.match(r.json.message, /info@fwg-oelde\.de/);
+    assert.equal(r.status, 502); assert.match(r.json.message, /später erneut/); assert.ok(!/@/.test(r.json.message), 'keine Mailadresse in der Meldung');
   }
   resendStatus = 200;
   assert.equal((await post(valid(), { headers: { 'X-Forwarded-For': ip } })).status, 200);
 });
 
-test('Ohne RESEND_API_KEY antwortet das Formular mit 503 und der Ausweichadresse', async () => {
+test('Ohne RESEND_API_KEY antwortet das Formular mit 503, ohne eine Mailadresse zu nennen', async () => {
   const r = await post(valid(), { port: PHP_PORT_NOKEY });
-  assert.equal(r.status, 503); assert.match(r.json.message, /info@fwg-oelde\.de/);
+  assert.equal(r.status, 503); assert.match(r.json.message, /noch nicht eingerichtet/); assert.ok(!/@/.test(r.json.message));
+});
+
+test('Ohne CONTACT_TO und CONTACT_FROM wird nichts versendet (kein Standardempfänger)', async () => {
+  resendCalls = [];
+  const r = await post(valid(), { port: PHP_PORT_NOTO });
+  assert.equal(r.status, 503); assert.match(r.json.message, /noch nicht eingerichtet/);
+  assert.equal(resendCalls.length, 0);
 });

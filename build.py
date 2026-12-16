@@ -14,6 +14,10 @@ NAV_ACTIVE = {"kandidaten-2025.html": "programm.html"}  # welcher Menüpunkt dab
 # ---------- Suchmaschinen und KI: Adresse, Titel, Beschreibungen, strukturierte Daten
 SITE_URL = os.environ.get("SITE_URL", "https://fwg-oelde.de").rstrip("/")   # kanonische Adresse; per Umgebungsvariable SITE_URL änderbar
 OG_IMAGE = "assets/img/og-image.jpg"
+# Kontaktdaten (zentral, werden auf Kontaktseite, in strukturierten Daten und in llms.txt verwendet)
+ADRESSE = ("FWG Oelde e. V.", "Johannesstraße 23", "59302 Oelde")   # Anschrift laut bisheriger Website, mit dem aktuellen Vorsitz abklären
+INSTAGRAM_URL = "https://www.instagram.com/fwg_oelde/"
+FACEBOOK_URL = "https://www.facebook.com/FWGOelde/"
 ORG_ID = SITE_URL + "/#organization"
 SEO_FULL = {"index.html": "FWG Oelde – Freie Wählergemeinschaft | Bürgernah in Oelde"}   # vollständiger Titel ohne Zusatz
 SEO = {  # Seite: (Titel ohne Zusatz " – FWG Oelde", Beschreibung 70–160 Zeichen)
@@ -24,7 +28,7 @@ SEO = {  # Seite: (Titel ohne Zusatz " – FWG Oelde", Beschreibung 70–160 Zei
     "aktuelles.html": ("Aktuelles aus dem Rat und der FWG", "Neuigkeiten der FWG Oelde: Haushaltsberatung, Marienhospital, Mitgliederversammlung und Rückblick auf den Wahlkampf 2025."),
     "termine.html": ("Termine und Veranstaltungen", "Sprechstunden, Infostände, Haushaltsberatungen und Mitgliederversammlungen der FWG Oelde: So treffen Sie uns."),
     "mitmachen.html": ("Mitglied werden und spenden", "Mitglied der FWG Oelde werden, mitreden oder spenden: So unterstützen Sie die unabhängige Wählergemeinschaft in Oelde."),
-    "kontakt.html": ("Kontakt", "Schreiben Sie der FWG Oelde: Kontaktformular, E-Mail info@fwg-oelde.de und Facebook. Wir freuen uns auf Ihre Anregungen."),
+    "kontakt.html": ("Kontakt", "Schreiben Sie der FWG Oelde über das Kontaktformular oder erreichen Sie uns bei Instagram und Facebook. Wir freuen uns auf Ihre Anregungen."),
     "impressum.html": ("Impressum", "Impressum der FWG Oelde e. V., Freie Wählergemeinschaft Oelde: Anbieterkennzeichnung, Vertretungsberechtigte und Kontakt."),
     "datenschutz.html": ("Datenschutz", "Datenschutzerklärung der FWG Oelde e. V.: Verarbeitung von Kontaktanfragen, Hosting, Schriftarten und Ihre Rechte."),
     "jahreshauptversammlung-2026.html": ("Bernhard Poppenberg neuer Vorsitzender", "Die FWG Oelde wählt Bernhard Poppenberg einstimmig zum Vorsitzenden. Friedhelm Hoberg gibt nach fast 17 Jahren ab. Bericht aus Lette."),
@@ -53,12 +57,12 @@ def attr(t): return html.escape(html.unescape(t), quote=True)
 
 def org_node():
     return {"@type": "Organization", "@id": ORG_ID, "name": "FWG Oelde", "legalName": "Freie Wählergemeinschaft Oelde e. V.",
-            "url": SITE_URL + "/", "logo": abs_url("assets/img/logo.jpg"), "email": "info@fwg-oelde.de", "foundingDate": "1994-02-09",
+            "url": SITE_URL + "/", "logo": abs_url("assets/img/logo.jpg"), "foundingDate": "1994-02-09",
             "slogan": "Bürgernah in Oelde",
             "description": "Unabhängige, überparteiliche Wählergemeinschaft im Rat der Stadt Oelde (Kreis Warendorf, NRW), seit 1994 ohne Fraktionszwang aktiv.",
             "areaServed": {"@type": "City", "name": "Oelde"},
-            "address": {"@type": "PostalAddress", "addressLocality": "Oelde", "postalCode": "59302", "addressCountry": "DE"},
-            "sameAs": ["https://www.facebook.com/FWGOelde/"]}
+            "address": {"@type": "PostalAddress", "streetAddress": ADRESSE[1], "addressLocality": "Oelde", "postalCode": "59302", "addressCountry": "DE"},
+            "sameAs": [FACEBOOK_URL, INSTAGRAM_URL]}
 
 def jsonld(fn, full_title, desc):
     url = page_url(fn)
@@ -482,9 +486,9 @@ pages["mitmachen.html"] = ("Mitmachen","Mitglied werden oder die FWG Oelde unter
 # ---------- Kontakt
 pages["kontakt.html"] = ("Kontakt","Kontakt zur FWG Oelde.", hero("Kontakt","Wir sind für Sie da.","Anregungen, Kritik oder Lob? Schreiben Sie uns.")+f'''
 <section><div class="container split" style="align-items:start"><div class="reveal"><ul class="contact-list">
-<li><div class="icon">📍</div><div><b>FWG Oelde e. V.</b><br>59302 Oelde<br><small>[Postanschrift ergänzen]</small></div></li>
-<li><div class="icon">✉️</div><div><b>E-Mail</b><br><a href="mailto:info@fwg-oelde.de">info@fwg-oelde.de</a></div></li>
-<li><div class="icon">📘</div><div><b>Facebook</b><br><a href="https://www.facebook.com/FWGOelde/">facebook.com/FWGOelde</a></div></li></ul></div>
+<li><div class="icon">📍</div><div><b>{ADRESSE[0]}</b><br>{ADRESSE[1]}<br>{ADRESSE[2]}</div></li>
+<li><div class="icon">📷</div><div><b>Instagram</b><br><a href="{INSTAGRAM_URL}" target="_blank" rel="noopener">@fwg_oelde</a></div></li>
+<li><div class="icon">📘</div><div><b>Facebook</b><br><a href="{FACEBOOK_URL}" target="_blank" rel="noopener">facebook.com/FWGOelde</a></div></li></ul></div>
 <div class="card reveal">{contact_form("kontakt","btn-dark")}</div></div></section>''')
 
 pages["404.html"] = ("Seite nicht gefunden","Diese Seite gibt es nicht.", hero("Fehler 404","Seite nicht gefunden","Die gesuchte Seite gibt es nicht oder nicht mehr.")+'<section><div class="container"><p><a class="btn btn-dark" href="/index.html">← Zur Startseite</a></p></div></section>')
@@ -514,6 +518,6 @@ llms = ("# FWG Oelde – Freie Wählergemeinschaft Oelde\n\n"
         "## Hauptseiten\n" + "".join(llm_line(fn) for fn in ["index.html", "ueber-uns.html", "ratsmitglieder.html", "programm.html", "aktuelles.html", "termine.html", "mitmachen.html", "kontakt.html"])
         + "\n## Aktuelle Berichte\n" + "".join(llm_line(fn) for fn in ARTICLES if fn in INDEXED)
         + "\n## Rechtliches\n" + "".join(llm_line(fn) for fn in ["impressum.html", "datenschutz.html"])
-        + "\n## Kontakt\n- E-Mail: info@fwg-oelde.de\n- Facebook: https://www.facebook.com/FWGOelde/\n")
+        + "\n## Kontakt\n" + f"- Kontaktformular: {page_url('kontakt.html')}\n- Instagram: {INSTAGRAM_URL}\n- Facebook: {FACEBOOK_URL}\n- Anschrift: {ADRESSE[0]}, {ADRESSE[1]}, {ADRESSE[2]}\n")
 open("llms.txt", "w", encoding="utf-8").write(llms)
 print(len(pages),"Seiten")

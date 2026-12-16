@@ -69,10 +69,11 @@ if ($form === 'kontakt' && mb_strlen($message) < 5) $errors['message'] = 'Bitte 
 if (!$privacy) $errors['privacy'] = 'Bitte stimmen Sie der Datenschutzerklärung zu.';
 if ($errors) respond(422, 'Bitte prüfen Sie Ihre Eingaben.', ['errors' => $errors]);
 
-// Ohne API-Key kann nichts verschickt werden
-if ($cfg['resend_api_key'] === '') {
-    error_log('contact: RESEND_API_KEY fehlt, Nachricht wurde nicht versendet');
-    respond(503, 'Das Kontaktformular ist noch nicht eingerichtet. Bitte schreiben Sie uns direkt an ' . $cfg['to'] . '.');
+// Ohne API-Key, Empfänger und Absender kann nichts verschickt werden
+$missing = array_keys(array_filter(['RESEND_API_KEY' => $cfg['resend_api_key'], 'CONTACT_TO' => $cfg['to'], 'CONTACT_FROM' => $cfg['from']], fn($v) => $v === ''));
+if ($missing) {
+    error_log('contact: ' . implode(', ', $missing) . ' fehlt, Nachricht wurde nicht versendet');
+    respond(503, 'Das Kontaktformular ist noch nicht eingerichtet. Bitte versuchen Sie es später erneut.');
 }
 
 // Mail über Resend. Kopfzeilen sind JSON-Felder, Header-Injection ist dadurch nicht möglich.
@@ -107,7 +108,7 @@ curl_close($ch);
 if ($result === false || $status < 200 || $status >= 300) {
     // Kein Nachrichteninhalt im Log, nur der Grund
     error_log('contact: Versand über Resend fehlgeschlagen (HTTP ' . $status . ($curlError !== '' ? ', ' . $curlError : '') . ')');
-    respond(502, 'Die Nachricht konnte nicht versendet werden. Bitte schreiben Sie uns direkt an ' . $cfg['to'] . '.');
+    respond(502, 'Die Nachricht konnte nicht versendet werden. Bitte versuchen Sie es später erneut.');
 }
 $hits[] = time();
 @file_put_contents($rl, implode("\n", $hits));

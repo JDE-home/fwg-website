@@ -18,7 +18,7 @@ document.querySelectorAll('form[data-contact]').forEach(f=>{
       let d={};try{d=await r.json()}catch{}
       if(r.ok&&d.ok){show(d.message,true);f.reset();ts.value=Date.now()}
       else{if(d.errors)for(const k in d.errors)f.querySelector(`[name=${k}]`)?.classList.add('invalid');show(d.message||'Das Senden ist fehlgeschlagen.',false)}
-    }catch{show('Keine Verbindung zum Server. Bitte schreiben Sie uns an info@fwg-oelde.de.',false)}
+    }catch{show('Keine Verbindung zum Server. Bitte versuchen Sie es später erneut.',false)}
     btn.disabled=false;btn.textContent=label;
   });
 });

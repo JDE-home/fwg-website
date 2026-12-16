@@ -42,13 +42,13 @@ Das `Dockerfile` baut auf `php:8.3-apache` auf. Es liefert die Seiten aus, führ
 2. **Port: `80`** (der Container lauscht dort) und **Health-Check-Pfad `/`**.
 3. **Umgebungsvariablen** setzen (siehe Tabelle).
 4. Eigene Domain im Service eintragen und beim Domain-Anbieter per DNS auf Sliplane zeigen lassen.
-5. Bei [Resend](https://resend.com) die Domain `fwg-oelde.de` verifizieren, damit `CONTACT_FROM` als Absender erlaubt ist.
+5. Das Kontaktformular einrichten (siehe Abschnitt „Kontaktformular einrichten“): Bei [Resend](https://resend.com) die eigene Domain verifizieren und `RESEND_API_KEY`, `CONTACT_TO` und `CONTACT_FROM` in Sliplane setzen.
 
 | Variable | Pflicht | Bedeutung |
 |---|---|---|
-| `RESEND_API_KEY` | ja | API-Key von Resend. Ohne ihn antwortet das Formular mit „noch nicht eingerichtet“. Nur in Sliplane eintragen, nie ins Repo. |
-| `CONTACT_TO` | nein | Empfänger der Nachrichten, Standard `info@fwg-oelde.de` |
-| `CONTACT_FROM` | nein | Absender, Standard `FWG Oelde Website <kontakt@fwg-oelde.de>` (Domain muss bei Resend verifiziert sein) |
+| `RESEND_API_KEY` | ja | API-Key von Resend. Nur in Sliplane eintragen, nie ins Repo. |
+| `CONTACT_TO` | ja | Postfach, das die Nachrichten aus den Formularen bekommt. Bewusst ohne Standardwert. |
+| `CONTACT_FROM` | ja | Absender, z. B. `FWG Oelde Website <kontakt@deine-domain.de>`. Die Domain muss bei Resend verifiziert sein. |
 | `ALLOW_INDEXING` | nein | Standard `true`: Suchmaschinen und KI-Systeme dürfen die Seite finden. `false` sendet `X-Robots-Tag: noindex, nofollow` (nur für Testumgebungen). |
 | `ALLOWED_HOST` | nein | Erlaubter Host für Formular-Anfragen, falls er vom Aufruf-Host abweicht |
 | `TRUST_PROXY` | nein | Standard `1`: Client-IP für das Rate-Limit aus dem letzten `X-Forwarded-For`-Eintrag (der Proxy hängt ihn an) |
@@ -76,9 +76,27 @@ Das `Dockerfile` baut auf `php:8.3-apache` auf. Es liefert die Seiten aus, führ
 
 Neue Seiten oder Artikel: in `build.py` in `SEO` (Titel, Beschreibung) und bei Artikeln in `ARTICLES` (Datum, Bild) eintragen. `tests/seo.test.mjs` prüft Titel, Beschreibungen, Canonical-Links, Sitemap, robots.txt, strukturierte Daten und interne Links.
 
-## Kontaktformular
+## Kontaktformular einrichten
 
-Die Formulare auf `kontakt.html` und `mitmachen.html` senden per `fetch` an `api/contact.php`. Die Funktion prüft die Eingaben und verschickt die Nachricht über die Resend-API an `CONTACT_TO`, es werden keine Nachrichten gespeichert. Schutz: Honeypot-Feld, Mindestzeit, Rate-Limit pro IP (nur gehasht im Temp-Verzeichnis des Containers), Herkunftsprüfung, Datenschutz-Checkbox. Fehler stehen ohne Nachrichteninhalt im Container-Log.
+Die Formulare auf `kontakt.html` und `mitmachen.html` senden per `fetch` an `api/contact.php`. Die Funktion prüft die Eingaben und verschickt die Nachricht über die Resend-API an `CONTACT_TO`; es werden keine Nachrichten gespeichert. Schutz: Honeypot-Feld, Mindestzeit, Rate-Limit pro IP (nur gehasht im Temp-Verzeichnis des Containers), Herkunftsprüfung, Datenschutz-Checkbox. Fehler stehen ohne Nachrichteninhalt im Container-Log. Fehlt `RESEND_API_KEY`, `CONTACT_TO` oder `CONTACT_FROM`, antwortet das Formular mit „noch nicht eingerichtet“ und das Log nennt die fehlende Variable.
+
+**Einrichten (einmalig, ca. 20 Minuten):**
+
+1. Kostenloses Konto bei [Resend](https://resend.com) anlegen (der Gratisplan reicht für ein Vereinsformular).
+2. In Resend unter **Domains** die eigene Domain hinzufügen. Resend zeigt DNS-Einträge (DKIM sowie SPF/MX auf einer Unterdomain wie `send`). Diese beim DNS-Anbieter der Domain eintragen und in Resend auf **Verify** klicken. Bestehende MX-Einträge der Hauptdomain werden dadurch nicht berührt.
+3. In Resend unter **API Keys** einen Key mit der Berechtigung „Sending access“ erstellen.
+4. In Sliplane beim Service unter den Umgebungsvariablen setzen: `RESEND_API_KEY` (der Key), `CONTACT_TO` (das Postfach, das die Anfragen bekommen soll, z. B. eine Adresse, die jemand im Vorstand regelmäßig liest) und `CONTACT_FROM` (z. B. `FWG Oelde Website <kontakt@deine-domain.de>`). Service neu starten.
+5. Testen: Auf `kontakt.html` eine Nachricht absenden. Sie kommt bei `CONTACT_TO` an, „Antworten“ geht an die Adresse der absendenden Person.
+
+## E-Mail-Adresse für die Domain
+
+Die Website selbst braucht kein Postfach auf der Domain (das Formular genügt), aber eine Adresse wie `info@deine-domain.de` ist für Impressum und Absender sinnvoll. Kostenlose Möglichkeiten:
+
+- **Nur empfangen und weiterleiten:** [Cloudflare Email Routing](https://developers.cloudflare.com/email-routing/) (kostenlos, die DNS-Verwaltung der Domain muss bei Cloudflare liegen) oder [ImprovMX](https://improvmx.com) (Gratisplan: 1 Domain, 25 Adressen, funktioniert mit jedem DNS-Anbieter). `info@…` leitet dann an ein bestehendes Postfach weiter. Senden „als“ diese Adresse ist im Gratisplan nicht enthalten.
+- **Echtes Postfach:** [Zoho Mail „Forever Free“](https://www.zoho.com/mail/) (laut Anbieter 1 Domain, bis zu 5 Postfächer à 5 GB, nur Weboberfläche und App, kein IMAP/POP; Verfügbarkeit und Bedingungen vor der Anmeldung prüfen).
+- **Nicht zu erwarten:** Die Förderprogramme von Microsoft und Google für gemeinnützige Organisationen schließen politische Organisationen nach den vorliegenden Angaben aus.
+
+Beim Anlegen der Adresse in den DNS-Einträgen nur die MX-/SPF-Einträge des Mailanbieters eintragen. Die Resend-Einträge für das Formular liegen auf Unterdomains und stören nicht.
 
 ## Lokal testen
 
@@ -88,7 +106,7 @@ Image bauen und starten:
 
 ```
 docker build -t fwg-website .
-docker run --rm -p 8080:80 -e RESEND_API_KEY=re_xxx fwg-website
+docker run --rm -p 8080:80 -e RESEND_API_KEY=re_xxx -e CONTACT_TO=vorstand@example.org -e CONTACT_FROM="FWG Oelde Website <kontakt@example.org>" fwg-website
 ```
 
 Danach unter <http://localhost:8080> öffnen. Nur zum Anschauen ohne Formular reicht auch `python3 -m http.server`.
