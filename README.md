@@ -49,7 +49,7 @@ Das `Dockerfile` baut auf `php:8.3-apache` auf. Es liefert die Seiten aus, führ
 | `RESEND_API_KEY` | ja | API-Key von Resend. Ohne ihn antwortet das Formular mit „noch nicht eingerichtet“. Nur in Sliplane eintragen, nie ins Repo. |
 | `CONTACT_TO` | nein | Empfänger der Nachrichten, Standard `info@fwg-oelde.de` |
 | `CONTACT_FROM` | nein | Absender, Standard `FWG Oelde Website <kontakt@fwg-oelde.de>` (Domain muss bei Resend verifiziert sein) |
-| `ALLOW_INDEXING` | nein | `true` erlaubt Suchmaschinen (Livegang). Standard `false` sendet `X-Robots-Tag: noindex, nofollow`. |
+| `ALLOW_INDEXING` | nein | Standard `true`: Suchmaschinen und KI-Systeme dürfen die Seite finden. `false` sendet `X-Robots-Tag: noindex, nofollow` (nur für Testumgebungen). |
 | `ALLOWED_HOST` | nein | Erlaubter Host für Formular-Anfragen, falls er vom Aufruf-Host abweicht |
 | `TRUST_PROXY` | nein | Standard `1`: Client-IP für das Rate-Limit aus dem letzten `X-Forwarded-For`-Eintrag (der Proxy hängt ihn an) |
 | `CONTACT_MAX_PER_HOUR` | nein | Nachrichten pro IP und Stunde, Standard `5` |
@@ -58,9 +58,23 @@ Das `Dockerfile` baut auf `php:8.3-apache` auf. Es liefert die Seiten aus, führ
 
 ### Livegang
 
-1. Inhalte prüfen (Platzhalter in Impressum, Datenschutz und Kontakt, echte Fotos, Texte).
-2. `ALLOW_INDEXING=true` setzen und den Service neu starten. Die `kandidaten-2025.html` und `404.html` bleiben unabhängig davon per `<meta name="robots" content="noindex">` ausgenommen.
-3. Bei Bedarf eine `robots.txt` und Sitemap ergänzen.
+1. Inhalte prüfen (Platzhalter in Impressum, Datenschutz und Kontakt, echte Fotos, Texte). Die Seite ist standardmäßig für Suchmaschinen freigegeben, die Platzhalter in Impressum und Datenschutz müssen vorher ersetzt sein.
+2. Die Seite muss unter der Adresse erreichbar sein, die in `SITE_URL` steht (siehe unten), sonst zeigen Canonical-Links und Sitemap auf die falsche Adresse.
+3. In der **Google Search Console** und den **Bing Webmaster Tools** die Domain bestätigen und `https://<Domain>/sitemap.xml` einreichen. Das beschleunigt die Aufnahme deutlich.
+
+## Auffindbarkeit (Google und KI)
+
+`build.py` erzeugt bei jedem Lauf alles, was Suchmaschinen und KI-Systeme brauchen:
+
+- **Pro Seite:** eindeutiger Titel und Beschreibung (`SEO` in `build.py`), kanonische Adresse, Link-Vorschau (Open Graph und Twitter, Bild `assets/img/og-image.jpg`, erzeugt mit `python3 tools_ogbild.py`) und strukturierte Daten als JSON-LD (Organisation, Webseite, Breadcrumb, Artikel mit Datum, Personenliste auf der Team-Seite).
+- **`robots.txt`:** erlaubt alle Crawler, nennt gängige KI-Crawler (GPTBot, ClaudeBot, PerplexityBot, Google-Extended u. a.) ausdrücklich und verweist auf die Sitemap. Gesperrt ist nur `/api/`.
+- **`sitemap.xml`:** alle öffentlichen Seiten, Artikel mit `lastmod`.
+- **`llms.txt`:** kurze Zusammenfassung der Seite mit Links für KI-Assistenten.
+- Die Seiten sind statisches HTML und brauchen kein JavaScript zum Lesen. `kandidaten-2025.html` und `404.html` bleiben per `noindex` draußen und stehen nicht in der Sitemap.
+
+**Kanonische Adresse:** Standard ist `https://fwg-oelde.de`. Für eine andere Adresse (z. B. mit `www`) vor dem Bauen setzen: `SITE_URL=https://www.fwg-oelde.de python3 build.py`, danach die erzeugten Dateien einchecken.
+
+Neue Seiten oder Artikel: in `build.py` in `SEO` (Titel, Beschreibung) und bei Artikeln in `ARTICLES` (Datum, Bild) eintragen. `tests/seo.test.mjs` prüft Titel, Beschreibungen, Canonical-Links, Sitemap, robots.txt, strukturierte Daten und interne Links.
 
 ## Kontaktformular
 
