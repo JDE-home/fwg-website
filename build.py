@@ -201,7 +201,7 @@ pages["index.html"] = ("Start","Die Freie Wählergemeinschaft Oelde: unabhängig
 <h1><em>Bürgernah</em> in Oelde.</h1>
 <p>Unabhängig, überparteilich und ohne Fraktionszwang: Wir sind Bürgerinnen und Bürger, die Oelde, Lette, Stromberg und Sünninghausen mit Sachverstand und Herz mitgestalten.</p>
 <div class="actions"><a class="btn btn-primary" href="programm.html">Unser Programm →</a><a class="btn btn-ghost" href="ratsmitglieder.html">Das Team kennenlernen</a></div><span class="motto">{MOTTO}</span></div>
-<div class="hero-stack">{portrait(P["retzlaff"])}{portrait(P["steuer"])}{portrait(P["knop"])}<div class="badge"><b>30+</b>Jahre im Rat</div></div>
+<div class="hero-stack">{portrait(P["retzlaff"])}{portrait(P["steuer"])}{portrait(P["knop"])}{portrait(P["populoh"])}{portrait(P["poppenberg"])}<div class="badge"><b>30+</b>Jahre im Rat</div></div>
 </div></div>
 <div class="container"><div class="stats">
 <div class="stat"><b>1994</b><span>gegründet</span></div><div class="stat"><b data-count="5">0</b><span>Sitze im Stadtrat</span></div><div class="stat"><b data-count="4">0</b><span>Stadtteile im Blick</span></div><div class="stat"><b>0</b><span>Fraktionszwang</span></div></div></div>
