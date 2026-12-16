@@ -114,3 +114,10 @@ test('Team-Seite zeigt keine Quellenzeile mehr', () => {
 test('Dockerfile gibt die Indexierung standardmäßig frei', () => {
   assert.match(read('Dockerfile'), /^ENV ALLOW_INDEXING=true$/m);
 });
+
+test('Apache lässt Indexierung nur auf der kanonischen Domain zu (Host stimmt mit SITE_URL überein)', () => {
+  const conf = readFileSync(resolve(ROOT, 'docker/apache.conf'), 'utf8');
+  const host = new URL(base).hostname.replace(/^www\./, '');
+  assert.ok(conf.includes(`m#^(www\\.)?${host.replace(/\./g, '\\.')}(:[0-9]+)?$#i`), `Host ${host} fehlt in der X-Robots-Tag-Regel`);
+  assert.ok(/X-Robots-Tag "noindex, nofollow" "expr=%\{ENV:ALLOW_INDEXING\} != 'true' \|\| /.test(conf));
+});

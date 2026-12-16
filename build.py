@@ -1,4 +1,4 @@
-"""Generiert die statische FWG-Oelde-Website: python3 build.py (Zeichnungen: python3 tools_avatars.py, Teamfotos: python3 tools_teamfotos.py)"""
+"""Generiert die statische FWG-Oelde-Website: python3 build.py (Teamfotos: python3 tools_teamfotos.py)"""
 import json, os, re, html
 P = {p["id"]: p for p in json.load(open("people.json", encoding="utf-8"))}
 TEAM = [p for p in P.values() if p.get("ausschuesse")]  # Team-Seite: Reihenfolge wie in people.json
@@ -14,6 +14,10 @@ NAV_ACTIVE = {"kandidaten-2025.html": "programm.html"}  # welcher Menüpunkt dab
 # ---------- Suchmaschinen und KI: Adresse, Titel, Beschreibungen, strukturierte Daten
 SITE_URL = os.environ.get("SITE_URL", "https://fwg-oelde.de").rstrip("/")   # kanonische Adresse; per Umgebungsvariable SITE_URL änderbar
 OG_IMAGE = "assets/img/og-image.jpg"
+# Kontaktdaten (zentral, werden auf Kontaktseite, in strukturierten Daten und in llms.txt verwendet)
+ADRESSE = ("FWG Oelde e. V.", "Johannesstraße 23", "59302 Oelde")   # Anschrift laut bisheriger Website, mit dem aktuellen Vorsitz abklären
+INSTAGRAM_URL = "https://www.instagram.com/fwg_oelde/"
+FACEBOOK_URL = "https://www.facebook.com/FWGOelde/"
 ORG_ID = SITE_URL + "/#organization"
 SEO_FULL = {"index.html": "FWG Oelde – Freie Wählergemeinschaft | Bürgernah in Oelde"}   # vollständiger Titel ohne Zusatz
 SEO = {  # Seite: (Titel ohne Zusatz " – FWG Oelde", Beschreibung 70–160 Zeichen)
@@ -24,7 +28,7 @@ SEO = {  # Seite: (Titel ohne Zusatz " – FWG Oelde", Beschreibung 70–160 Zei
     "aktuelles.html": ("Aktuelles aus dem Rat und der FWG", "Neuigkeiten der FWG Oelde: Haushaltsberatung, Marienhospital, Mitgliederversammlung und Rückblick auf den Wahlkampf 2025."),
     "termine.html": ("Termine und Veranstaltungen", "Sprechstunden, Infostände, Haushaltsberatungen und Mitgliederversammlungen der FWG Oelde: So treffen Sie uns."),
     "mitmachen.html": ("Mitglied werden und spenden", "Mitglied der FWG Oelde werden, mitreden oder spenden: So unterstützen Sie die unabhängige Wählergemeinschaft in Oelde."),
-    "kontakt.html": ("Kontakt", "Schreiben Sie der FWG Oelde: Kontaktformular, E-Mail info@fwg-oelde.de und Facebook. Wir freuen uns auf Ihre Anregungen."),
+    "kontakt.html": ("Kontakt", "Schreiben Sie der FWG Oelde über das Kontaktformular oder erreichen Sie uns bei Instagram und Facebook. Wir freuen uns auf Ihre Anregungen."),
     "impressum.html": ("Impressum", "Impressum der FWG Oelde e. V., Freie Wählergemeinschaft Oelde: Anbieterkennzeichnung, Vertretungsberechtigte und Kontakt."),
     "datenschutz.html": ("Datenschutz", "Datenschutzerklärung der FWG Oelde e. V.: Verarbeitung von Kontaktanfragen, Hosting, Schriftarten und Ihre Rechte."),
     "jahreshauptversammlung-2026.html": ("Bernhard Poppenberg neuer Vorsitzender", "Die FWG Oelde wählt Bernhard Poppenberg einstimmig zum Vorsitzenden. Friedhelm Hoberg gibt nach fast 17 Jahren ab. Bericht aus Lette."),
@@ -53,12 +57,12 @@ def attr(t): return html.escape(html.unescape(t), quote=True)
 
 def org_node():
     return {"@type": "Organization", "@id": ORG_ID, "name": "FWG Oelde", "legalName": "Freie Wählergemeinschaft Oelde e. V.",
-            "url": SITE_URL + "/", "logo": abs_url("assets/img/logo.jpg"), "email": "info@fwg-oelde.de", "foundingDate": "1994-02-09",
+            "url": SITE_URL + "/", "logo": abs_url("assets/img/logo.jpg"), "foundingDate": "1994-02-09",
             "slogan": "Bürgernah in Oelde",
             "description": "Unabhängige, überparteiliche Wählergemeinschaft im Rat der Stadt Oelde (Kreis Warendorf, NRW), seit 1994 ohne Fraktionszwang aktiv.",
             "areaServed": {"@type": "City", "name": "Oelde"},
-            "address": {"@type": "PostalAddress", "addressLocality": "Oelde", "postalCode": "59302", "addressCountry": "DE"},
-            "sameAs": ["https://www.facebook.com/FWGOelde/"]}
+            "address": {"@type": "PostalAddress", "streetAddress": ADRESSE[1], "addressLocality": "Oelde", "postalCode": "59302", "addressCountry": "DE"},
+            "sameAs": [FACEBOOK_URL, INSTAGRAM_URL]}
 
 def jsonld(fn, full_title, desc):
     url = page_url(fn)
@@ -138,10 +142,10 @@ def contact_line(p):
     if p.get("email"): c.append(f'<a href="mailto:{p["email"]}">✉️ {p["email"]}</a>')
     return f'<div class="contact-line">{"".join(c)}</div>' if c else ""
 def photo(p):
-    """Foto (assets/img/team/foto/<id>.jpg), sonst gezeichnetes Porträt (nur mit "look"), sonst None."""
+    """Foto (assets/img/team/foto/<id>.jpg), sonst None (dann erscheinen Initialen)."""
     f = f"assets/img/team/foto/{p['id']}.jpg"
     if os.path.exists(f): return f
-    return f"assets/img/team/{p['id']}.svg" if p.get("look") else None
+    return None
 def initials(name):
     w = name.split()
     return (w[0][0] + w[-1][0]).upper()
@@ -272,7 +276,6 @@ prog2020_html = f'''<section class="alt" id="programm2020"><div class="container
 <div><h3 class="reveal" style="margin-bottom:1rem">Was daraus wurde</h3><div class="timeline">{"".join(f'<div class="item reveal"><b>{y}</b> <span class="pill {c}">{k}</span><p>{t}</p></div>' for y,k,c,t in done2020)}</div></div></div>
 <div class="section-head reveal" style="margin-top:3.5rem"><h3>Was sich 2025 geändert hat</h3><p class="lead" style="font-size:1.05rem">Unsere Einordnung nach einem Vergleich der beiden Programmtexte: Die Finanzen stehen schärfer im Mittelpunkt, Bürgernähe ist neu, einige Themen sind entfallen.</p></div>
 <div class="table-wrap reveal"><table class="fin stack"><thead><tr><th>Thema</th><th>2020</th><th>2025</th><th>Änderung</th></tr></thead><tbody>{"".join(f'<tr><td data-label="Thema"><b>{a}</b></td><td data-label="2020">{b}</td><td data-label="2025">{c}</td><td data-label="Änderung"><span class="pill {p}">{k}</span></td></tr>' for a,b,c,k,p in changes)}</tbody></table></div>
-<p class="note">Zusammengestellt aus den veröffentlichten Programmtexten und Haushaltsreden der FWG. „Leben und Wohnen im Alter“ und „Städtepartnerschaft“ sind nur als Überschrift bekannt. Bitte mit dem Wahlprogramm-Flyer von 2020 abgleichen.</p>
 </div></section>'''
 
 wk_posts = [
@@ -320,7 +323,7 @@ pages["ueber-uns.html"] = ("Über uns","Die FWG Oelde: unabhängige Wählergemei
 <section><div class="container split"><div class="reveal prose"><span class="eyebrow">Unser Selbstverständnis</span><h2>Sachlich. Bürgernah. Unabhängig.</h2>
 <p>Unsere Entscheidungen richten sich allein nach dem Wohl der Menschen in Oelde und den Ortsteilen Lette, Stromberg und Sünninghausen.</p>
 {ul(["Kommunalpolitik ohne Bundes- oder Landespartei im Rücken","Kein Fraktionszwang","Sachkundige Bürger arbeiten in den städtischen Ausschüssen mit","Typische Politikfelder: Finanzen, Schule, Familie und Soziales, Senioren, Bauvorhaben, Wohnungsbau"])}</div>
-<div class="panel reveal"><h3>Gründungsmitglied &amp; Altbürgermeister</h3><img src="assets/img/team/knopkf.svg" alt="Platzhalter-Porträt Karl-Friedrich Knop" style="width:150px;border-radius:22px;margin:0 0 1rem;border:4px solid rgba(255,255,255,.8)"><p><b>Karl-Friedrich Knop</b> gehört zu den Gründern der FWG Oelde und war von 2009 bis 2020 Bürgermeister der Stadt Oelde.</p><blockquote class="panel-quote">„Die FWG Oelde steht schon immer für den sparsamen Umgang mit Steuergeldern. Dies ist auch eine Frage der Generationengerechtigkeit. Größtmögliche Transparenz bei politischen Entscheidungen und Bürgernähe tragen dazu bei, dass der Bürger sich ernst genommen fühlt.“<cite>Karl-Friedrich Knop</cite></blockquote></div></div></section>
+<div class="panel reveal"><h3>Gründungsmitglied &amp; Altbürgermeister</h3><img src="{photo(P["knopkf"])}" alt="Karl-Friedrich Knop" style="width:170px;border-radius:22px;margin:0 0 1rem;border:4px solid rgba(255,255,255,.8)"><p><b>Karl-Friedrich Knop</b> gehört zu den Gründern der FWG Oelde und war von 2009 bis 2020 Bürgermeister der Stadt Oelde.</p><blockquote class="panel-quote">„Die FWG Oelde steht schon immer für den sparsamen Umgang mit Steuergeldern. Dies ist auch eine Frage der Generationengerechtigkeit. Größtmögliche Transparenz bei politischen Entscheidungen und Bürgernähe tragen dazu bei, dass der Bürger sich ernst genommen fühlt.“<cite>Karl-Friedrich Knop</cite></blockquote></div></div></section>
 <section class="alt"><div class="container"><div class="section-head reveal"><span class="eyebrow">Meilensteine</span><h2>Unsere Geschichte.</h2></div><div class="timeline">{"".join(f'<div class="item reveal"><b>{y}</b><p>{t}</p></div>' for y,t in tl)}</div></div></section>
 <section><div class="container"><div class="section-head reveal"><span class="eyebrow">Vorstand</span><h2>Wer den Verein führt.</h2><p class="lead">Der engere Vorstand der FWG Oelde e. V. – gewählt auf der Mitgliederversammlung 2026 in Lette.</p></div>
 <div class="team">{"".join(person(v) for v in VORSTAND)}</div>
@@ -483,9 +486,9 @@ pages["mitmachen.html"] = ("Mitmachen","Mitglied werden oder die FWG Oelde unter
 # ---------- Kontakt
 pages["kontakt.html"] = ("Kontakt","Kontakt zur FWG Oelde.", hero("Kontakt","Wir sind für Sie da.","Anregungen, Kritik oder Lob? Schreiben Sie uns.")+f'''
 <section><div class="container split" style="align-items:start"><div class="reveal"><ul class="contact-list">
-<li><div class="icon">📍</div><div><b>FWG Oelde e. V.</b><br>59302 Oelde<br><small>[Postanschrift ergänzen]</small></div></li>
-<li><div class="icon">✉️</div><div><b>E-Mail</b><br><a href="mailto:info@fwg-oelde.de">info@fwg-oelde.de</a></div></li>
-<li><div class="icon">📘</div><div><b>Facebook</b><br><a href="https://www.facebook.com/FWGOelde/">facebook.com/FWGOelde</a></div></li></ul></div>
+<li><div class="icon">📍</div><div><b>{ADRESSE[0]}</b><br>{ADRESSE[1]}<br>{ADRESSE[2]}</div></li>
+<li><div class="icon">📷</div><div><b>Instagram</b><br><a href="{INSTAGRAM_URL}" target="_blank" rel="noopener">@fwg_oelde</a></div></li>
+<li><div class="icon">📘</div><div><b>Facebook</b><br><a href="{FACEBOOK_URL}" target="_blank" rel="noopener">facebook.com/FWGOelde</a></div></li></ul></div>
 <div class="card reveal">{contact_form("kontakt","btn-dark")}</div></div></section>''')
 
 pages["404.html"] = ("Seite nicht gefunden","Diese Seite gibt es nicht.", hero("Fehler 404","Seite nicht gefunden","Die gesuchte Seite gibt es nicht oder nicht mehr.")+'<section><div class="container"><p><a class="btn btn-dark" href="/index.html">← Zur Startseite</a></p></div></section>')
@@ -515,6 +518,6 @@ llms = ("# FWG Oelde – Freie Wählergemeinschaft Oelde\n\n"
         "## Hauptseiten\n" + "".join(llm_line(fn) for fn in ["index.html", "ueber-uns.html", "ratsmitglieder.html", "programm.html", "aktuelles.html", "termine.html", "mitmachen.html", "kontakt.html"])
         + "\n## Aktuelle Berichte\n" + "".join(llm_line(fn) for fn in ARTICLES if fn in INDEXED)
         + "\n## Rechtliches\n" + "".join(llm_line(fn) for fn in ["impressum.html", "datenschutz.html"])
-        + "\n## Kontakt\n- E-Mail: info@fwg-oelde.de\n- Facebook: https://www.facebook.com/FWGOelde/\n")
+        + "\n## Kontakt\n" + f"- Kontaktformular: {page_url('kontakt.html')}\n- Instagram: {INSTAGRAM_URL}\n- Facebook: {FACEBOOK_URL}\n- Anschrift: {ADRESSE[0]}, {ADRESSE[1]}, {ADRESSE[2]}\n")
 open("llms.txt", "w", encoding="utf-8").write(llms)
 print(len(pages),"Seiten")
