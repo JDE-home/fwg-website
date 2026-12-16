@@ -1,5 +1,5 @@
 """Generiert die statische FWG-Oelde-Website: python3 build.py (Zeichnungen: python3 tools_avatars.py, Teamfotos: python3 tools_teamfotos.py)"""
-import json, os, re
+import json, os, re, html
 P = {p["id"]: p for p in json.load(open("people.json", encoding="utf-8"))}
 TEAM = [p for p in P.values() if p.get("ausschuesse")]  # Team-Seite: Reihenfolge wie in people.json
 NAV = [("index.html","Start"),("ueber-uns.html","Über uns"),("ratsmitglieder.html","Unser Team"),("programm.html","Programm"),("aktuelles.html","Aktuelles"),("termine.html","Termine")]
@@ -11,15 +11,108 @@ cand_count = len(CAND["kandidaten"]); cand_won = sum(1 for c in CAND["kandidaten
 NOINDEX = {"kandidaten-2025.html", "404.html"}
 NAV_ACTIVE = {"kandidaten-2025.html": "programm.html"}  # welcher Menüpunkt dabei markiert wird
 
+# ---------- Suchmaschinen und KI: Adresse, Titel, Beschreibungen, strukturierte Daten
+SITE_URL = os.environ.get("SITE_URL", "https://fwg-oelde.de").rstrip("/")   # kanonische Adresse; per Umgebungsvariable SITE_URL änderbar
+OG_IMAGE = "assets/img/og-image.jpg"
+ORG_ID = SITE_URL + "/#organization"
+SEO_FULL = {"index.html": "FWG Oelde – Freie Wählergemeinschaft | Bürgernah in Oelde"}   # vollständiger Titel ohne Zusatz
+SEO = {  # Seite: (Titel ohne Zusatz " – FWG Oelde", Beschreibung 70–160 Zeichen)
+    "index.html": ("", "Die FWG Oelde: unabhängig, überparteilich, bürgernah seit 1994. Programm, Ratsmitglieder und Aktuelles für Oelde, Lette, Stromberg und Sünninghausen."),
+    "ueber-uns.html": ("Über uns: Wählergemeinschaft seit 1994", "Die Freie Wählergemeinschaft Oelde e. V. ist unabhängig und überparteilich, ohne Fraktionszwang. Geschichte, Vorstand und Selbstverständnis der FWG."),
+    "ratsmitglieder.html": ("Unser Team: Ratsmitglieder und Ausschüsse", "Alle Gesichter der FWG Oelde: Ratsmitglieder und sachkundige Bürger mit ihren Ausschüssen, filterbar nach Gruppe und Thema."),
+    "programm.html": ("Wahlprogramm 2025 und Rückblick 2020", "Das Wahlprogramm der FWG Oelde: solide Finanzen, Bildung, Wirtschaft, Klima, Ortsteile und Bürgernähe, dazu Rückblick auf 2020 und die Haushaltsvoten."),
+    "aktuelles.html": ("Aktuelles aus dem Rat und der FWG", "Neuigkeiten der FWG Oelde: Haushaltsberatung, Marienhospital, Mitgliederversammlung und Rückblick auf den Wahlkampf 2025."),
+    "termine.html": ("Termine und Veranstaltungen", "Sprechstunden, Infostände, Haushaltsberatungen und Mitgliederversammlungen der FWG Oelde: So treffen Sie uns."),
+    "mitmachen.html": ("Mitglied werden und spenden", "Mitglied der FWG Oelde werden, mitreden oder spenden: So unterstützen Sie die unabhängige Wählergemeinschaft in Oelde."),
+    "kontakt.html": ("Kontakt", "Schreiben Sie der FWG Oelde: Kontaktformular, E-Mail info@fwg-oelde.de und Facebook. Wir freuen uns auf Ihre Anregungen."),
+    "impressum.html": ("Impressum", "Impressum der FWG Oelde e. V., Freie Wählergemeinschaft Oelde: Anbieterkennzeichnung, Vertretungsberechtigte und Kontakt."),
+    "datenschutz.html": ("Datenschutz", "Datenschutzerklärung der FWG Oelde e. V.: Verarbeitung von Kontaktanfragen, Hosting, Schriftarten und Ihre Rechte."),
+    "jahreshauptversammlung-2026.html": ("Bernhard Poppenberg neuer Vorsitzender", "Die FWG Oelde wählt Bernhard Poppenberg einstimmig zum Vorsitzenden. Friedhelm Hoberg gibt nach fast 17 Jahren ab. Bericht aus Lette."),
+    "marienhospital-2026.html": ("Marienhospital Oelde: Stellungnahme zur Schließung", "Die FWG Oelde zur Schließung des Marienhospitals: Transparenz, ein Versorgungskonzept und gemeinsames Handeln aller Fraktionen."),
+    "haushaltsberatung-2026.html": ("Haushaltsberatung zum Haushalt 2027", "Die FWG Oelde berät den Haushaltsentwurf 2027: rund sechs Millionen Euro Finanzierungslücke, Gewerbesteuer und Kreisumlage im Blick."),
+    "wahlkampf-wir-sind-bereit.html": ("Kommunalwahl 2025: Wir sind bereit", "Das Team der FWG Oelde steht in den Startlöchern für den Wahlkampf zur Kommunalwahl 2025 und freut sich auf den Austausch mit Ihnen."),
+    "wahlkampf-smi.html": ("Besuch bei SMI: starker Mittelstand", "Die FWG Oelde besucht die Firma SMI im Gewerbegebiet A2: Einblicke in Fachkräfte, Digitalisierung und Nachhaltigkeit am Standort Oelde."),
+    "wahlkampf-wochenmarkt.html": ("Im Dialog auf dem Wochenmarkt", "Gespräche der FWG Oelde auf dem Wochenmarkt über Verschuldung, Hochbeete, Leerstand, Geiststraße und bezahlbaren Wohnraum."),
+    "wahlkampf-wahlaufruf.html": ("Wahlaufruf: Gehen Sie wählen", "Die FWG Oelde ruft alle Bürgerinnen und Bürger auf, an der Kommunalwahl am 14. September 2025 teilzunehmen. Es ist Ihre Stadt."),
+}
+ARTICLES = {  # Artikelseite: (Veröffentlichungsdatum oder None, Bild oder None)
+    "jahreshauptversammlung-2026.html": ("2026-07-23", "assets/img/news/gruppe.jpg"),
+    "marienhospital-2026.html": (None, None),
+    "haushaltsberatung-2026.html": ("2026-11-15", "assets/img/news/haushaltsberatungen-2026.jpg"),
+    "wahlkampf-wir-sind-bereit.html": ("2025-07-16", None),
+    "wahlkampf-smi.html": ("2025-08-02", None),
+    "wahlkampf-wochenmarkt.html": ("2025-08-24", None),
+    "wahlkampf-wahlaufruf.html": ("2025-08-27", None),
+}
+AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "anthropic-ai", "PerplexityBot",
+           "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot", "Bingbot", "Googlebot"]
+
+def page_url(fn): return SITE_URL + "/" if fn == "index.html" else f"{SITE_URL}/{fn}"
+def abs_url(path): return f"{SITE_URL}/{path}"
+def attr(t): return html.escape(html.unescape(t), quote=True)
+
+def org_node():
+    return {"@type": "Organization", "@id": ORG_ID, "name": "FWG Oelde", "legalName": "Freie Wählergemeinschaft Oelde e. V.",
+            "url": SITE_URL + "/", "logo": abs_url("assets/img/logo.jpg"), "email": "info@fwg-oelde.de", "foundingDate": "1994-02-09",
+            "slogan": "Bürgernah in Oelde",
+            "description": "Unabhängige, überparteiliche Wählergemeinschaft im Rat der Stadt Oelde (Kreis Warendorf, NRW), seit 1994 ohne Fraktionszwang aktiv.",
+            "areaServed": {"@type": "City", "name": "Oelde"},
+            "address": {"@type": "PostalAddress", "addressLocality": "Oelde", "postalCode": "59302", "addressCountry": "DE"},
+            "sameAs": ["https://www.facebook.com/FWGOelde/"]}
+
+def jsonld(fn, full_title, desc):
+    url = page_url(fn)
+    graph = [org_node(), {"@type": "WebSite", "@id": SITE_URL + "/#website", "url": SITE_URL + "/", "name": "FWG Oelde", "inLanguage": "de-DE", "publisher": {"@id": ORG_ID}}]
+    base = {"@id": url + "#webpage", "url": url, "name": full_title, "description": html.unescape(desc), "inLanguage": "de-DE",
+            "isPartOf": {"@id": SITE_URL + "/#website"}, "publisher": {"@id": ORG_ID}, "primaryImageOfPage": {"@type": "ImageObject", "url": abs_url(OG_IMAGE)}}
+    if fn in ARTICLES:
+        datum, bild = ARTICLES[fn]
+        if datum:
+            base = {"@type": "NewsArticle", "@id": url + "#article", "mainEntityOfPage": {"@id": url + "#webpage"}, "headline": html.unescape(full_title.replace(" – FWG Oelde", "")),
+                    "description": html.unescape(desc), "inLanguage": "de-DE", "datePublished": datum, "dateModified": datum,
+                    "image": [abs_url(bild or OG_IMAGE)], "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}}
+            graph.append({"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": full_title, "isPartOf": {"@id": SITE_URL + "/#website"}})
+        else:
+            base["@type"] = "WebPage"
+    elif fn == "kontakt.html": base["@type"] = "ContactPage"
+    elif fn == "ratsmitglieder.html":
+        base["@type"] = "CollectionPage"
+        base["mainEntity"] = {"@type": "ItemList", "name": "Ratsmitglieder und sachkundige Bürger der FWG Oelde", "numberOfItems": len(TEAM), "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "item": {k: v for k, v in {"@type": "Person", "name": p["name"], "jobTitle": html.unescape(p["role"]),
+             "image": abs_url(photo(p)) if photo(p) and photo(p).endswith(".jpg") else None, "memberOf": {"@id": ORG_ID}}.items() if v}} for i, p in enumerate(TEAM)]}
+    else: base["@type"] = "WebPage"
+    graph.append(base)
+    if fn != "index.html":
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Start", "item": SITE_URL + "/"},
+            {"@type": "ListItem", "position": 2, "name": html.unescape(full_title.replace(" – FWG Oelde", "")), "item": url}]})
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+def seo_head(fn, full_title, desc):
+    """Kanonische Adresse, Link-Vorschau (Open Graph, Twitter) und strukturierte Daten. Seiten mit noindex bekommen nichts davon."""
+    if fn in NOINDEX: return ""
+    url, t, d = page_url(fn), attr(full_title), attr(desc)
+    img = abs_url(ARTICLES.get(fn, (None, None))[1] or OG_IMAGE)
+    kind = "article" if fn in ARTICLES else "website"
+    return (f'\n<link rel="canonical" href="{url}">'
+            f'\n<meta property="og:type" content="{kind}"><meta property="og:site_name" content="FWG Oelde"><meta property="og:locale" content="de_DE">'
+            f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}">'
+            f'<meta property="og:image" content="{img}"><meta property="og:image:alt" content="FWG Oelde – Bürgernah in Oelde">'
+            f'\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{img}">'
+            f'\n<script type="application/ld+json">{jsonld(fn, full_title, desc)}</script>')
+
+
 def layout(fn, title, body, desc):
+    title, desc = SEO.get(fn, (title, desc))
+    full_title = SEO_FULL.get(fn) or f"{title} – FWG Oelde"
     active = NAV_ACTIVE.get(fn, fn)
     nav = "".join(f'<li><a href="{h}"{" aria-current=page" if h==active else ""}>{t}</a></li>' for h,t in NAV)
     nav += f'<li><a class="cta" href="mitmachen.html"{" aria-current=page" if fn=="mitmachen.html" else ""}>Mitmachen</a></li>'
     logo = '<span class="logo"><img src="assets/img/logo.jpg" alt=""></span>'
     return f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} – FWG Oelde</title><meta name="description" content="{desc}">
-<meta name="theme-color" content="#29488b">{'<base href="/">' if fn=="404.html" else ""}{'<meta name="robots" content="noindex, nofollow">' if fn in NOINDEX else ""}
+<title>{full_title}</title><meta name="description" content="{desc}">
+<meta name="theme-color" content="#29488b">{'<base href="/">' if fn=="404.html" else ""}{'<meta name="robots" content="noindex, nofollow">' if fn in NOINDEX else ""}{seo_head(fn, full_title, desc)}
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -201,7 +294,7 @@ pages["index.html"] = ("Start","Die Freie Wählergemeinschaft Oelde: unabhängig
 <h1><em>Bürgernah</em> in Oelde.</h1>
 <p>Unabhängig, überparteilich und ohne Fraktionszwang: Wir sind Bürgerinnen und Bürger, die Oelde, Lette, Stromberg und Sünninghausen mit Sachverstand und Herz mitgestalten.</p>
 <div class="actions"><a class="btn btn-primary" href="programm.html">Unser Programm →</a><a class="btn btn-ghost" href="ratsmitglieder.html">Das Team kennenlernen</a></div><span class="motto">{MOTTO}</span></div>
-<div class="hero-stack">{portrait(P["retzlaff"])}{portrait(P["steuer"])}{portrait(P["knop"])}<div class="badge"><b>30+</b>Jahre im Rat</div></div>
+<div class="hero-stack">{portrait(P["retzlaff"])}{portrait(P["steuer"])}{portrait(P["knop"])}{portrait(P["populoh"])}{portrait(P["poppenberg"])}<div class="badge"><b>30+</b>Jahre im Rat</div></div>
 </div></div>
 <div class="container"><div class="stats">
 <div class="stat"><b>1994</b><span>gegründet</span></div><div class="stat"><b data-count="5">0</b><span>Sitze im Stadtrat</span></div><div class="stat"><b data-count="4">0</b><span>Stadtteile im Blick</span></div><div class="stat"><b>0</b><span>Fraktionszwang</span></div></div></div>
@@ -236,14 +329,12 @@ pages["ueber-uns.html"] = ("Über uns","Die FWG Oelde: unabhängige Wählergemei
 {band("Lernen Sie uns kennen.","Persönlich, am Infostand oder bei einem unserer Formate.","termine.html","Treffen &amp; Formate")}''')
 
 # ---------- Team (filterbare Personenübersicht, Daten aus people.json)
-RIS_URL = "https://sessionnet.owl-it.de/oelde/bi/gr0040.asp"
 pages["ratsmitglieder.html"] = ("Unser Team", "Die Personen der FWG Oelde im Rat und in den Ausschüssen.", hero("Unser Team", "Ihre Vertreter im Rat.", "Alle Gesichter der FWG auf einen Blick: wer im Rat sitzt und wer in den Ausschüssen mitarbeitet.") + f'''
 <section><div class="container">
 <div class="section-head reveal"><span class="eyebrow">Rat und Ausschüsse</span><h2>Lernen Sie uns kennen.</h2><p class="lead">Jede Person steht genau einmal hier, mit allen Ausschüssen, in denen sie mitarbeitet.</p></div>
 <div class="team-filter" role="group" aria-label="Personen filtern">{team_filter_buttons()}</div>
 <p class="team-count" role="status" aria-live="polite">{len(TEAM)} Personen</p>
 <div class="team-grid">{"".join(team_card(p) for p in TEAM)}</div>
-<p class="team-source">Quelle: <a href="{RIS_URL}" target="_blank" rel="noopener">Ratsinformationssystem der Stadt Oelde</a>, Stand 15.12.2026</p>
 </div></section>''')
 
 # ---------- Programm
@@ -403,4 +494,26 @@ pages["datenschutz.html"] = ("Datenschutz","Datenschutzerklärung der FWG Oelde.
 for fn,(t,d,b) in pages.items():
     open(fn,"w",encoding="utf-8").write(layout(fn,t,b,d))
 open("assets/img/favicon.svg","w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#29488b"/><text x="32" y="41" font-family="Arial" font-weight="800" font-size="24" text-anchor="middle" fill="#fff">FWG</text><rect x="12" y="48" width="40" height="4" rx="2" fill="#ff984f"/></svg>')
+
+# ---------- robots.txt, sitemap.xml, llms.txt (für Suchmaschinen und KI-Systeme)
+INDEXED = [fn for fn in pages if fn not in NOINDEX]
+open("robots.txt", "w", encoding="utf-8").write(
+    "# FWG Oelde: Suchmaschinen und KI-Systeme sind willkommen.\n"
+    + "".join(f"User-agent: {b}\n" for b in ["*"] + AI_BOTS)
+    + "Allow: /\nDisallow: /api/\n\n"
+    + f"Sitemap: {SITE_URL}/sitemap.xml\n")
+urls = "".join(f"  <url><loc>{page_url(fn)}</loc>" + (f"<lastmod>{ARTICLES[fn][0]}</lastmod>" if fn in ARTICLES and ARTICLES[fn][0] else "") + "</url>\n" for fn in INDEXED)
+open("sitemap.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+def llm_line(fn):
+    t, d = SEO.get(fn, (pages[fn][0], pages[fn][1]))
+    return f"- [{SEO_FULL.get(fn) or t}]({page_url(fn)}): {html.unescape(d)}\n"
+llms = ("# FWG Oelde – Freie Wählergemeinschaft Oelde\n\n"
+        "> Die FWG Oelde ist eine unabhängige, überparteiliche Wählergemeinschaft im Rat der Stadt Oelde (Kreis Warendorf, Nordrhein-Westfalen). "
+        "Sie wurde am 9. Februar 1994 gegründet, arbeitet ohne Fraktionszwang und ist nur in Oelde und im Kreis Warendorf aktiv. "
+        "Motto: Gemeinschaft fördern. Bürgernähe leben. Zukunft gestalten.\n\n"
+        "## Hauptseiten\n" + "".join(llm_line(fn) for fn in ["index.html", "ueber-uns.html", "ratsmitglieder.html", "programm.html", "aktuelles.html", "termine.html", "mitmachen.html", "kontakt.html"])
+        + "\n## Aktuelle Berichte\n" + "".join(llm_line(fn) for fn in ARTICLES if fn in INDEXED)
+        + "\n## Rechtliches\n" + "".join(llm_line(fn) for fn in ["impressum.html", "datenschutz.html"])
+        + "\n## Kontakt\n- E-Mail: info@fwg-oelde.de\n- Facebook: https://www.facebook.com/FWGOelde/\n")
+open("llms.txt", "w", encoding="utf-8").write(llms)
 print(len(pages),"Seiten")

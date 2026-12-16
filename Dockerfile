@@ -2,8 +2,8 @@
 # Für Sliplane: Der Container lauscht auf Port 80, in Sliplane PORT=80 und Health-Check-Pfad / einstellen.
 FROM php:8.3-apache
 
-# Standard: nicht indexieren. Zum Livegang in Sliplane ALLOW_INDEXING=true setzen.
-ENV ALLOW_INDEXING=false
+# Standard: Suchmaschinen und KI-Systeme dürfen die Seite finden. Zum Sperren (z. B. Testumgebung) in Sliplane ALLOW_INDEXING=false setzen.
+ENV ALLOW_INDEXING=true
 
 RUN a2enmod headers expires deflate rewrite \
  && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
