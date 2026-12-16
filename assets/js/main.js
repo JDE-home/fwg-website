@@ -33,3 +33,18 @@ document.querySelectorAll('.chips').forEach(box=>{
     if(empty)empty.hidden=n>0;
   });
 });
+// Team-Seite: Filter nach Gruppe oder Ausschuss. Eigene Klasse (.team-filter), damit er nicht mit dem Filter der Kandidatenseite (.chips) kollidiert.
+document.querySelectorAll('.team-filter').forEach(bar=>{
+  const cards=[...document.querySelectorAll('.tcard')],count=document.querySelector('.team-count');
+  bar.addEventListener('click',e=>{
+    const b=e.target.closest('.chip');if(!b)return;
+    bar.querySelectorAll('.chip').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    const g=b.dataset.gruppe||'',keys=(b.dataset.keys||'').split(' ').filter(Boolean);let n=0;
+    cards.forEach(c=>{
+      const show=g?c.dataset.gruppe===g:keys.length?keys.some(k=>c.dataset.keys.split(' ').includes(k)):true;
+      c.hidden=!show;
+      if(show){c.classList.add('in');n++} // .reveal startet unsichtbar: Karten, die wieder erscheinen, sofort einblenden
+    });
+    if(count)count.textContent=n+(n===1?' Person':' Personen');
+  });
+});

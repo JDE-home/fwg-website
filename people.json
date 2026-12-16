@@ -2,325 +2,371 @@
  {
   "id": "retzlaff",
   "name": "Thorsten Retzlaff",
+  "gruppe": "rat",
   "role": "Fraktionsvorsitzender",
   "tag": "Fraktion",
   "bio": "Soziales, Familien, Senioren, Teilhabe, Jugendhilfe, Wirtschaftsförderung · Ortsentwicklung Sünninghausen",
-  "look": [
-   "#e8b894",
-   "#2a2018",
-   "#29488b",
-   "short",
-   true,
-   false
-  ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "sozial",
+    "Soziales",
+    "mitglied"
+   ],
+   [
+    "finanzen",
+    "Finanzen",
+    "mitglied"
+   ],
+   [
+    "jugend",
+    "Jugendhilfe",
+    "vorsitz"
+   ],
+   [
+    "suenn",
+    "Sünninghausen",
+    "mitglied"
+   ],
+   [
+    "rpa",
+    "Rechnungsprüfung",
+    "mitglied"
+   ],
+   [
+    "wahl",
+    "Wahlausschuss",
+    "vertretung"
+   ]
+  ]
  },
  {
   "id": "knop",
   "name": "Felix Knop",
+  "gruppe": "rat",
   "role": "Stellv. Fraktionsvorsitzender",
   "tag": "Fraktion",
   "bio": "Schule, Kultur, Sport, Wirtschaftsförderung · Ortsentwicklung Stromberg",
-  "look": [
-   "#c68b64",
-   "#4a3020",
-   "#29488b",
-   "short",
-   false,
-   false
-  ],
   "phone": "",
-  "email": ""
- },
- {
-  "id": "populoh",
-  "name": "Thomas Populoh",
-  "role": "Ratsmitglied",
-  "tag": "Fraktion",
-  "bio": "Soziales, Finanzen, Wirtschaftsförderung, Bürgerangelegenheiten · Ortsentwicklung Lette",
-  "look": [
-   "#d6a07a",
-   "#9a9a9a",
-   "#ff984f",
-   "bald",
-   false,
-   false
-  ],
-  "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "schule",
+    "Schule",
+    "mitglied"
+   ],
+   [
+    "stromberg",
+    "Stromberg",
+    "mitglied"
+   ],
+   [
+    "haupt",
+    "Hauptausschuss",
+    "mitglied"
+   ]
+  ]
  },
  {
   "id": "poppenberg",
   "name": "Bernhard Poppenberg",
-  "role": "Ratsmitglied · Vorsitzender des Vereins",
+  "gruppe": "rat",
+  "role": "Ratsmitglied",
   "tag": "Fraktion",
   "bio": "Umwelt, Energie, Mobilität und Verkehr, Forum, Bürgerangelegenheiten · Ortsentwicklung Stromberg",
-  "look": [
-   "#f2c9a8",
-   "#8a8a8a",
-   "#1f3a73",
-   "short",
-   true,
-   true
-  ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "umwelt",
+    "Umwelt",
+    "mitglied"
+   ],
+   [
+    "stromberg",
+    "Stromberg",
+    "mitglied"
+   ],
+   [
+    "kirch",
+    "Kirchspiel",
+    "mitglied"
+   ],
+   [
+    "haupt",
+    "Hauptausschuss",
+    "mitglied"
+   ]
+  ]
  },
  {
   "id": "steuer",
   "name": "Manuela Steuer",
+  "gruppe": "rat",
   "role": "Ratsmitglied",
   "tag": "Fraktion",
   "bio": "Mittel für Straßen, Kitas, Schulen und Wohnraum statt Großprojekte; Bürgerdialog",
-  "look": [
-   "#f5d3b8",
-   "#2a2018",
-   "#4f7bd6",
-   "bob",
-   false,
-   false
-  ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "planung",
+    "Planung",
+    "mitglied"
+   ],
+   [
+    "lette",
+    "Lette",
+    "mitglied"
+   ],
+   [
+    "wahl",
+    "Wahlausschuss",
+    "mitglied"
+   ]
+  ]
+ },
+ {
+  "id": "populoh",
+  "name": "Thomas Stephan Populoh",
+  "gruppe": "rat",
+  "role": "Ratsmitglied",
+  "tag": "Fraktion",
+  "bio": "Soziales, Finanzen, Wirtschaftsförderung, Bürgerangelegenheiten · Ortsentwicklung Lette",
+  "phone": "",
+  "email": "",
+  "ausschuesse": [
+   [
+    "lette",
+    "Lette",
+    "mitglied"
+   ]
+  ]
+ },
+ {
+  "id": "rbecker",
+  "name": "Reinhold Becker",
+  "gruppe": "skb",
+  "role": "Sachkundiger Bürger",
+  "tag": "Sachkundig",
+  "bio": "",
+  "phone": "",
+  "email": "",
+  "ausschuesse": [
+   [
+    "suenn",
+    "Sünninghausen",
+    "mitglied"
+   ]
+  ]
  },
  {
   "id": "bless",
   "name": "Hubert Bleß",
+  "gruppe": "skb",
   "role": "Sachkundiger Bürger",
   "tag": "Sachkundig",
   "bio": "Soziales, Familien, Senioren, Finanzen, Wirtschaftsförderung",
-  "look": [
-   "#eac3a2",
-   "#4a3020",
-   "#c2485b",
-   "short",
-   false,
-   false
-  ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "vhs",
+    "Volkshochschule",
+    "mitglied"
+   ]
+  ]
+ },
+ {
+  "id": "jdesel",
+  "name": "Jannik Desel",
+  "gruppe": "skb",
+  "role": "Sachkundiger Bürger",
+  "tag": "Sachkundig",
+  "bio": "",
+  "phone": "",
+  "email": "",
+  "ausschuesse": [
+   [
+    "umwelt",
+    "Umwelt",
+    "mitglied"
+   ],
+   [
+    "suenn",
+    "Sünninghausen",
+    "mitglied"
+   ]
+  ]
  },
  {
   "id": "fibbe",
   "name": "Thorsten Fibbe",
+  "gruppe": "skb",
   "role": "Sachkundiger Bürger",
   "tag": "Sachkundig",
   "bio": "Soziales, Familien, Senioren, Finanzen, Wirtschaftsförderung",
-  "look": [
-   "#d9a47e",
-   "#1c1c1c",
-   "#2f8f8f",
-   "curly",
-   false,
-   false
-  ],
   "phone": "",
-  "email": ""
- },
- {
-  "id": "hoberg",
-  "name": "Friedhelm Hoberg",
-  "role": "Sachkundiger Bürger · Beisitzer",
-  "tag": "Sachkundig",
-  "bio": "Soziales, Finanzen, Wirtschaftsförderung · 17 Jahre Vorsitzender",
-  "look": [
-   "#efc4a0",
-   "#9a9a9a",
-   "#c2485b",
-   "bald",
-   true,
-   false
-  ],
-  "phone": "",
-  "email": ""
- },
- {
-  "id": "aschulz",
-  "name": "Annelie Schulz",
-  "role": "Sachkundige Bürgerin",
-  "tag": "Sachkundig",
-  "bio": "Soziales, Familien, Senioren, Finanzen, Wirtschaftsförderung",
-  "look": [
-   "#e8b894",
-   "#b5651d",
-   "#2f8f8f",
-   "long",
-   false,
-   false
-  ],
-  "phone": "",
-  "email": ""
- },
- {
-  "id": "rdesel",
-  "name": "Ralph Desel",
-  "role": "Sachkundiger Bürger · Sünninghausen",
-  "tag": "Sachkundig",
-  "bio": "Umwelt, Energie, Mobilität und Verkehr, Forum",
-  "look": [
-   "#c68b64",
-   "#4a3020",
-   "#122450",
-   "short",
-   false,
-   false
-  ],
-  "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "planung",
+    "Planung",
+    "mitglied"
+   ]
+  ]
  },
  {
   "id": "hakenholt",
   "name": "Achim Hakenholt",
-  "role": "Sachkundiger Bürger · Lette · Stellv. Vorsitzender",
+  "gruppe": "skb",
+  "role": "Sachkundiger Bürger",
   "tag": "Sachkundig",
   "bio": "Umwelt, Energie, Mobilität und Verkehr, Forum",
-  "look": [
-   "#d6a07a",
-   "#1c1c1c",
-   "#1f3a73",
-   "short",
-   true,
-   false
-  ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "forum",
+    "Forum Oelde",
+    "mitglied"
+   ],
+   [
+    "lette",
+    "Lette",
+    "mitglied"
+   ],
+   [
+    "wpa",
+    "Wahlprüfung",
+    "mitglied"
+   ]
+  ]
  },
  {
-  "id": "kemper",
-  "name": "Sebastian Kemper",
-  "role": "Sachkundiger Bürger · Stromberg",
+  "id": "luecke",
+  "name": "Ludger Lücke",
+  "gruppe": "skb",
+  "role": "Sachkundiger Bürger",
   "tag": "Sachkundig",
-  "bio": "Umwelt, Energie, Mobilität und Verkehr, Forum",
-  "look": [
-   "#f2c9a8",
-   "#1c1c1c",
-   "#2f8f8f",
-   "curly",
-   false,
-   false
-  ],
+  "bio": "",
   "phone": "",
-  "email": ""
- },
- {
-  "id": "schestak",
-  "name": "Anna Schestak",
-  "role": "Sachkundige Bürgerin · Sünninghausen",
-  "tag": "Sachkundig",
-  "bio": "Umwelt, Energie, Mobilität und Verkehr, Forum",
-  "look": [
-   "#f5d3b8",
-   "#1c1c1c",
-   "#ff984f",
-   "bob",
-   false,
-   false
-  ],
-  "phone": "",
-  "email": ""
- },
- {
-  "id": "specken",
-  "name": "Andreas Specken",
-  "role": "Sachkundiger Bürger · Stromberg",
-  "tag": "Sachkundig",
-  "bio": "Umwelt, Energie, Mobilität und Verkehr, Forum",
-  "look": [
-   "#eac3a2",
-   "#7a2e2e",
-   "#4f7bd6",
-   "short",
-   false,
-   true
-  ],
-  "phone": "",
-  "email": ""
- },
- {
-  "id": "fertich",
-  "name": "Alexander Fertich",
-  "role": "Sachkundiger Bürger · Kassierer",
-  "tag": "Sachkundig",
-  "bio": "Schule, Kultur, Sport, Wirtschaftsförderung",
-  "look": [
-   "#d9a47e",
-   "#d8d8d8",
-   "#29488b",
-   "short",
-   false,
-   false
-  ],
-  "phone": "",
-  "email": ""
- },
- {
-  "id": "haensel",
-  "name": "Katja Hänsel",
-  "role": "Sachkundige Bürgerin · Lette",
-  "tag": "Sachkundig",
-  "bio": "Schule, Kultur, Sport, Wirtschaftsförderung",
-  "look": [
-   "#efc4a0",
-   "#1c1c1c",
-   "#4f7bd6",
-   "long",
-   false,
-   false
-  ],
-  "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "sozial",
+    "Soziales",
+    "mitglied"
+   ]
+  ]
  },
  {
   "id": "pickenaecker",
   "name": "Rolf Pickenäcker",
-  "role": "Sachkundiger Bürger · Sünninghausen",
+  "gruppe": "skb",
+  "role": "Sachkundiger Bürger",
   "tag": "Sachkundig",
   "bio": "Schule, Kultur, Sport, Wirtschaftsförderung",
-  "look": [
-   "#e8b894",
-   "#9a9a9a",
-   "#c2485b",
-   "bald",
-   true,
-   false
-  ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "finanzen",
+    "Finanzen",
+    "mitglied"
+   ],
+   [
+    "suenn",
+    "Sünninghausen",
+    "mitglied"
+   ]
+  ]
  },
  {
   "id": "sumkoetter",
   "name": "Andreas Sumkötter",
+  "gruppe": "skb",
   "role": "Sachkundiger Bürger",
   "tag": "Sachkundig",
   "bio": "Schule, Kultur, Sport, Wirtschaftsförderung",
-  "look": [
-   "#c68b64",
-   "#7a2e2e",
-   "#122450",
-   "short",
-   false,
-   false
-  ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "schule",
+    "Schule",
+    "mitglied"
+   ]
+  ]
+ },
+ {
+  "id": "windhoevel",
+  "name": "Sebastian Windhövel",
+  "gruppe": "skb",
+  "role": "Sachkundiger Bürger",
+  "tag": "Sachkundig",
+  "bio": "",
+  "phone": "",
+  "email": "",
+  "ausschuesse": [
+   [
+    "stromberg",
+    "Stromberg",
+    "mitglied"
+   ]
+  ]
+ },
+ {
+  "id": "fertich",
+  "name": "Alexander Fertich",
+  "gruppe": "vertretung",
+  "role": "Vertretung im Ausschuss",
+  "tag": "Sachkundig",
+  "bio": "Schule, Kultur, Sport, Wirtschaftsförderung",
+  "phone": "",
+  "email": "",
+  "ausschuesse": [
+   [
+    "planung",
+    "Planung",
+    "vertretung"
+   ]
+  ]
+ },
+ {
+  "id": "hoberg",
+  "name": "Friedhelm Hoberg",
+  "gruppe": "vertretung",
+  "role": "Vertretung im Ausschuss",
+  "tag": "Sachkundig",
+  "bio": "Soziales, Finanzen, Wirtschaftsförderung · 17 Jahre Vorsitzender",
+  "phone": "",
+  "email": "",
+  "ausschuesse": [
+   [
+    "sozial",
+    "Soziales",
+    "vertretung"
+   ]
+  ]
  },
  {
   "id": "soldat",
   "name": "Wolf-Rüdiger Soldat",
-  "role": "Schriftführer",
+  "gruppe": "vertretung",
+  "role": "Vertretung im Ausschuss",
   "tag": "Vorstand",
   "bio": "Führt das Protokoll des Vereins.",
-  "look": [
-   "#d6a07a",
-   "#9a9a9a",
-   "#1f3a73",
-   "short",
-   true,
-   false
-  ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "ausschuesse": [
+   [
+    "schule",
+    "Schule",
+    "vertretung"
+   ]
+  ]
  },
  {
   "id": "knopkf",
@@ -337,6 +383,7 @@
    false
   ],
   "phone": "",
-  "email": ""
+  "email": "",
+  "bg": 1
  }
 ]
