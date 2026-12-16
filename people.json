@@ -374,16 +374,7 @@
   "role": "Gründungsmitglied · Bürgermeister 2009–2020",
   "tag": "Gründer",
   "bio": "Initiator der FWG Oelde und von 2009 bis 2020 Bürgermeister der Stadt Oelde.",
-  "look": [
-   "#efc4a0",
-   "#d8d8d8",
-   "#122450",
-   "short",
-   false,
-   false
-  ],
   "phone": "",
-  "email": "",
-  "bg": 1
+  "email": ""
  }
 ]

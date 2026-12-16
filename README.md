@@ -12,7 +12,7 @@ Statische, responsive Website mit einem PHP-Kontaktformular, als Docker-Containe
 Die HTML-Seiten werden aus `build.py` erzeugt und sind im Repo eingecheckt:
 
 ```
-python3 tools_avatars.py && python3 build.py
+python3 build.py
 ```
 
 Personen stehen in `people.json`, Kandidaten 2025 in `candidates.json`. Nach Änderungen neu bauen und die geänderten `.html`-Dateien mit committen. Der Container liefert nur die fertigen Dateien aus, Python wird dort nicht gebraucht.
@@ -26,7 +26,7 @@ Personen stehen in `people.json`, Kandidaten 2025 in `candidates.json`. Nach Än
 - `ausschuesse`: Liste von `[Filterschlüssel, Anzeigename, Art]`, Art ist `mitglied`, `vorsitz` oder `vertretung`. Gleiche Schlüssel erscheinen im selben Filter (z. B. `suenn` für Sünninghausen). Neue Filter ergänzt man in `TEAM_FILTER` in `build.py`.
 - optional `phone`, `email` (erscheinen auf der Karte), `bio`, `tag` (nur für Start- und Über-uns-Seite)
 
-Ein **Foto** ergänzt man als `assets/img/team/foto/<id>.jpg` (440 × 520 px, Hochformat, Gesicht im oberen Drittel). `build.py` nimmt es automatisch, sonst erscheinen die Initialen mit „Foto folgt“. `python3 tools_teamfotos.py` erzeugt die Ausschnitte aus den Kandidatenbildern (`pip install opencv-python-headless numpy`), auch für Ralf Niebusch, der kein Teammitglied ist und nur auf der Kandidatenseite erscheint. Die Zeichnung von Karl-Friedrich Knop (`look` in `people.json`) erzeugt `python3 tools_avatars.py`.
+Ein **Foto** ergänzt man als `assets/img/team/foto/<id>.jpg` (440 × 520 px, Hochformat, Gesicht im oberen Drittel). `build.py` nimmt es automatisch, sonst erscheinen die Initialen mit „Foto folgt“. `python3 tools_teamfotos.py` erzeugt die Ausschnitte aus den Kandidatenbildern (`pip install opencv-python-headless numpy`), auch für Ralf Niebusch, der kein Teammitglied ist und nur auf der Kandidatenseite erscheint. Das Halbporträt von Karl-Friedrich Knop (`knopkf.jpg`, bis zum Bauch ausgeschnitten) steht im Zitat-Feld auf „Über uns“.
 
 ### Kandidatenübersicht 2025 (versteckte Seite)
 

@@ -4,7 +4,6 @@
 Dockerfile
 README.md
 build.py
-tools_avatars.py
 people.json
 candidates.json
 tests

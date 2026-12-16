@@ -1,4 +1,4 @@
-"""Generiert die statische FWG-Oelde-Website: python3 build.py (Zeichnungen: python3 tools_avatars.py, Teamfotos: python3 tools_teamfotos.py)"""
+"""Generiert die statische FWG-Oelde-Website: python3 build.py (Teamfotos: python3 tools_teamfotos.py)"""
 import json, os, re, html
 P = {p["id"]: p for p in json.load(open("people.json", encoding="utf-8"))}
 TEAM = [p for p in P.values() if p.get("ausschuesse")]  # Team-Seite: Reihenfolge wie in people.json
@@ -142,10 +142,10 @@ def contact_line(p):
     if p.get("email"): c.append(f'<a href="mailto:{p["email"]}">✉️ {p["email"]}</a>')
     return f'<div class="contact-line">{"".join(c)}</div>' if c else ""
 def photo(p):
-    """Foto (assets/img/team/foto/<id>.jpg), sonst gezeichnetes Porträt (nur mit "look"), sonst None."""
+    """Foto (assets/img/team/foto/<id>.jpg), sonst None (dann erscheinen Initialen)."""
     f = f"assets/img/team/foto/{p['id']}.jpg"
     if os.path.exists(f): return f
-    return f"assets/img/team/{p['id']}.svg" if p.get("look") else None
+    return None
 def initials(name):
     w = name.split()
     return (w[0][0] + w[-1][0]).upper()
@@ -323,7 +323,7 @@ pages["ueber-uns.html"] = ("Über uns","Die FWG Oelde: unabhängige Wählergemei
 <section><div class="container split"><div class="reveal prose"><span class="eyebrow">Unser Selbstverständnis</span><h2>Sachlich. Bürgernah. Unabhängig.</h2>
 <p>Unsere Entscheidungen richten sich allein nach dem Wohl der Menschen in Oelde und den Ortsteilen Lette, Stromberg und Sünninghausen.</p>
 {ul(["Kommunalpolitik ohne Bundes- oder Landespartei im Rücken","Kein Fraktionszwang","Sachkundige Bürger arbeiten in den städtischen Ausschüssen mit","Typische Politikfelder: Finanzen, Schule, Familie und Soziales, Senioren, Bauvorhaben, Wohnungsbau"])}</div>
-<div class="panel reveal"><h3>Gründungsmitglied &amp; Altbürgermeister</h3><img src="assets/img/team/knopkf.svg" alt="Platzhalter-Porträt Karl-Friedrich Knop" style="width:150px;border-radius:22px;margin:0 0 1rem;border:4px solid rgba(255,255,255,.8)"><p><b>Karl-Friedrich Knop</b> gehört zu den Gründern der FWG Oelde und war von 2009 bis 2020 Bürgermeister der Stadt Oelde.</p><blockquote class="panel-quote">„Die FWG Oelde steht schon immer für den sparsamen Umgang mit Steuergeldern. Dies ist auch eine Frage der Generationengerechtigkeit. Größtmögliche Transparenz bei politischen Entscheidungen und Bürgernähe tragen dazu bei, dass der Bürger sich ernst genommen fühlt.“<cite>Karl-Friedrich Knop</cite></blockquote></div></div></section>
+<div class="panel reveal"><h3>Gründungsmitglied &amp; Altbürgermeister</h3><img src="{photo(P["knopkf"])}" alt="Karl-Friedrich Knop" style="width:170px;border-radius:22px;margin:0 0 1rem;border:4px solid rgba(255,255,255,.8)"><p><b>Karl-Friedrich Knop</b> gehört zu den Gründern der FWG Oelde und war von 2009 bis 2020 Bürgermeister der Stadt Oelde.</p><blockquote class="panel-quote">„Die FWG Oelde steht schon immer für den sparsamen Umgang mit Steuergeldern. Dies ist auch eine Frage der Generationengerechtigkeit. Größtmögliche Transparenz bei politischen Entscheidungen und Bürgernähe tragen dazu bei, dass der Bürger sich ernst genommen fühlt.“<cite>Karl-Friedrich Knop</cite></blockquote></div></div></section>
 <section class="alt"><div class="container"><div class="section-head reveal"><span class="eyebrow">Meilensteine</span><h2>Unsere Geschichte.</h2></div><div class="timeline">{"".join(f'<div class="item reveal"><b>{y}</b><p>{t}</p></div>' for y,t in tl)}</div></div></section>
 <section><div class="container"><div class="section-head reveal"><span class="eyebrow">Vorstand</span><h2>Wer den Verein führt.</h2><p class="lead">Der engere Vorstand der FWG Oelde e. V. – gewählt auf der Mitgliederversammlung 2026 in Lette.</p></div>
 <div class="team">{"".join(person(v) for v in VORSTAND)}</div>
