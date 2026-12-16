@@ -272,7 +272,6 @@ prog2020_html = f'''<section class="alt" id="programm2020"><div class="container
 <div><h3 class="reveal" style="margin-bottom:1rem">Was daraus wurde</h3><div class="timeline">{"".join(f'<div class="item reveal"><b>{y}</b> <span class="pill {c}">{k}</span><p>{t}</p></div>' for y,k,c,t in done2020)}</div></div></div>
 <div class="section-head reveal" style="margin-top:3.5rem"><h3>Was sich 2025 geändert hat</h3><p class="lead" style="font-size:1.05rem">Unsere Einordnung nach einem Vergleich der beiden Programmtexte: Die Finanzen stehen schärfer im Mittelpunkt, Bürgernähe ist neu, einige Themen sind entfallen.</p></div>
 <div class="table-wrap reveal"><table class="fin stack"><thead><tr><th>Thema</th><th>2020</th><th>2025</th><th>Änderung</th></tr></thead><tbody>{"".join(f'<tr><td data-label="Thema"><b>{a}</b></td><td data-label="2020">{b}</td><td data-label="2025">{c}</td><td data-label="Änderung"><span class="pill {p}">{k}</span></td></tr>' for a,b,c,k,p in changes)}</tbody></table></div>
-<p class="note">Zusammengestellt aus den veröffentlichten Programmtexten und Haushaltsreden der FWG. „Leben und Wohnen im Alter“ und „Städtepartnerschaft“ sind nur als Überschrift bekannt. Bitte mit dem Wahlprogramm-Flyer von 2020 abgleichen.</p>
 </div></section>'''
 
 wk_posts = [
