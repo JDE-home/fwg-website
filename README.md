@@ -49,18 +49,29 @@ Das `Dockerfile` baut auf `php:8.3-apache` auf. Es liefert die Seiten aus, führ
 | `RESEND_API_KEY` | ja | API-Key von Resend. Nur in Sliplane eintragen, nie ins Repo. |
 | `CONTACT_TO` | ja | Postfach, das die Nachrichten aus den Formularen bekommt. Bewusst ohne Standardwert. |
 | `CONTACT_FROM` | ja | Absender, z. B. `FWG Oelde Website <kontakt@deine-domain.de>`. Die Domain muss bei Resend verifiziert sein. |
-| `ALLOW_INDEXING` | nein | Standard `true`: Suchmaschinen und KI-Systeme dürfen die Seite finden. `false` sendet `X-Robots-Tag: noindex, nofollow` (nur für Testumgebungen). |
+| `ALLOW_INDEXING` | nein | Standard `true`. Suchmaschinen und KI-Systeme dürfen aber nur die endgültige Domain `fwg-oelde.de` indexieren, jede andere Adresse bekommt `X-Robots-Tag: noindex, nofollow` (siehe „Domains und Umzug“). `false` sperrt die Indexierung auch dort. |
 | `ALLOWED_HOST` | nein | Erlaubter Host für Formular-Anfragen, falls er vom Aufruf-Host abweicht |
 | `TRUST_PROXY` | nein | Standard `1`: Client-IP für das Rate-Limit aus dem letzten `X-Forwarded-For`-Eintrag (der Proxy hängt ihn an) |
 | `CONTACT_MAX_PER_HOUR` | nein | Nachrichten pro IP und Stunde, Standard `5` |
 
 Änderungen an Variablen wirken nach einem Neustart bzw. neuen Deployment des Services.
 
-### Livegang
+### Domains und Umzug auf fwg-oelde.de
 
-1. Inhalte prüfen (Platzhalter in Impressum, Datenschutz und Kontakt, echte Fotos, Texte). Die Seite ist standardmäßig für Suchmaschinen freigegeben, die Platzhalter in Impressum und Datenschutz müssen vorher ersetzt sein.
-2. Die Seite muss unter der Adresse erreichbar sein, die in `SITE_URL` steht (siehe unten), sonst zeigen Canonical-Links und Sitemap auf die falsche Adresse.
-3. In der **Google Search Console** und den **Bing Webmaster Tools** die Domain bestätigen und `https://<Domain>/sitemap.xml` einreichen. Das beschleunigt die Aufnahme deutlich.
+Die Seite läuft zunächst unter einer Übergangsdomain (`fwg-oel.de`) und zieht Anfang des Jahres auf die endgültige Domain `fwg-oelde.de` um. Dafür ist alles vorbereitet:
+
+- **Kanonische Adresse** (Canonical-Links, Sitemap, `robots.txt`, strukturierte Daten) ist schon `https://fwg-oelde.de` (`SITE_URL` in `build.py`).
+- **Indexierung:** `docker/apache.conf` sendet `X-Robots-Tag: noindex, nofollow` auf jeder Adresse außer `fwg-oelde.de` und `www.fwg-oelde.de`. Die Übergangsdomain, die Sliplane-Adresse und Vorschauen bleiben dadurch automatisch außerhalb von Google und KI-Suchen, und nach dem Umzug greift die Freigabe ohne Handgriff. Ändert sich die endgültige Domain, müssen `SITE_URL` in `build.py` und der Host in `docker/apache.conf` zusammen angepasst werden (ein Test prüft, dass beide übereinstimmen).
+- **Kontaktformular auf der Übergangsdomain:** `CONTACT_FROM` muss zu einer bei Resend verifizierten Domain gehören, also zunächst `fwg-oel.de`. Nach dem Umzug `fwg-oelde.de` bei Resend verifizieren und `CONTACT_FROM` anpassen.
+
+**Checkliste für den Umzug:**
+
+1. Impressum und Datenschutz vorher mit echten Angaben füllen (Platzhalter in eckigen Klammern).
+2. In Sliplane beim Service die Domains `fwg-oelde.de` und `www.fwg-oelde.de` eintragen.
+3. Beim DNS-Anbieter nur die Einträge für die Website (A/AAAA bzw. CNAME) auf Sliplane umstellen, vorher die TTL senken. **MX-, SPF-, DKIM- und sonstige TXT-Einträge nicht anfassen**, sonst funktionieren bestehende Mailadressen wie `info@fwg-oelde.de` nicht mehr.
+4. Bei Resend `fwg-oelde.de` verifizieren und `CONTACT_FROM` in Sliplane anpassen.
+5. Prüfen: `https://fwg-oelde.de/robots.txt`, `/sitemap.xml` und eine Seite aufrufen. Die Antwort darf keinen `X-Robots-Tag` enthalten (`curl -sI https://fwg-oelde.de/ | grep -i x-robots`).
+6. In der **Google Search Console** und den **Bing Webmaster Tools** die Domain bestätigen und `https://fwg-oelde.de/sitemap.xml` einreichen.
 
 ## Auffindbarkeit (Google und KI)
 
@@ -72,7 +83,7 @@ Das `Dockerfile` baut auf `php:8.3-apache` auf. Es liefert die Seiten aus, führ
 - **`llms.txt`:** kurze Zusammenfassung der Seite mit Links für KI-Assistenten.
 - Die Seiten sind statisches HTML und brauchen kein JavaScript zum Lesen. `kandidaten-2025.html` und `404.html` bleiben per `noindex` draußen und stehen nicht in der Sitemap.
 
-**Kanonische Adresse:** Standard ist `https://fwg-oelde.de`. Für eine andere Adresse (z. B. mit `www`) vor dem Bauen setzen: `SITE_URL=https://www.fwg-oelde.de python3 build.py`, danach die erzeugten Dateien einchecken.
+**Kanonische Adresse:** Standard ist `https://fwg-oelde.de`. Für eine andere Adresse (z. B. mit `www`) vor dem Bauen setzen: `SITE_URL=https://www.fwg-oelde.de python3 build.py`, danach die erzeugten Dateien einchecken und den Host in `docker/apache.conf` anpassen (siehe „Domains und Umzug“).
 
 Neue Seiten oder Artikel: in `build.py` in `SEO` (Titel, Beschreibung) und bei Artikeln in `ARTICLES` (Datum, Bild) eintragen. `tests/seo.test.mjs` prüft Titel, Beschreibungen, Canonical-Links, Sitemap, robots.txt, strukturierte Daten und interne Links.
 
