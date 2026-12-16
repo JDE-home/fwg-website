@@ -1,5 +1,5 @@
 {
- "_hinweis": "Quelle: fwg-oelde.de (Kandidatenseiten 2025), Stand 14.11.2026. Kernaussagen gekürzt; Themen und 'gewaehlt' (die fünf Ratsmitglieder) von uns zugeordnet. Fotos fehlen noch ('photo' = Pfad zu einem Bild).",
+ "_hinweis": "Quelle: fwg-oelde.de (Kandidatenseiten 2025), Stand 14.11.2026. Kernaussagen gekürzt; Themen und 'gewaehlt' (die fünf Ratsmitglieder) von uns zugeordnet. 'photo': Porträt aus assets/img/team/foto/ (erzeugt mit tools_teamfotos.py). Für WB 2, 6, 8 und 17 gibt es nur Textkacheln, dort bleibt es leer.",
  "wahltag": "14. September 2025",
  "kandidaten": [
   {
@@ -11,7 +11,7 @@
     "Stadtentwicklung"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/bless.jpg"
   },
   {
    "wahlbezirk": 2,
@@ -31,7 +31,7 @@
     "Wirtschaft"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/niebusch.jpg"
   },
   {
    "wahlbezirk": 4,
@@ -43,7 +43,7 @@
     "Finanzen"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/fertich.jpg"
   },
   {
    "wahlbezirk": 5,
@@ -54,7 +54,7 @@
     "Bildung"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/hoberg.jpg"
   },
   {
    "wahlbezirk": 6,
@@ -76,7 +76,7 @@
     "Klima"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/luecke.jpg"
   },
   {
    "wahlbezirk": 8,
@@ -99,7 +99,7 @@
     "Bildung"
    ],
    "gewaehlt": true,
-   "photo": ""
+   "photo": "assets/img/team/foto/steuer.jpg"
   },
   {
    "wahlbezirk": 10,
@@ -111,7 +111,7 @@
     "Bürgernähe"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/soldat.jpg"
   },
   {
    "wahlbezirk": 11,
@@ -123,7 +123,7 @@
     "Bildung"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/pickenaecker.jpg"
   },
   {
    "wahlbezirk": 12,
@@ -135,7 +135,7 @@
     "Finanzen"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/fibbe.jpg"
   },
   {
    "wahlbezirk": 13,
@@ -146,7 +146,7 @@
     "Ortsteile"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/hakenholt.jpg"
   },
   {
    "wahlbezirk": 14,
@@ -158,7 +158,7 @@
     "Wohnen"
    ],
    "gewaehlt": true,
-   "photo": ""
+   "photo": "assets/img/team/foto/populoh.jpg"
   },
   {
    "wahlbezirk": 15,
@@ -170,7 +170,7 @@
     "Wirtschaft"
    ],
    "gewaehlt": false,
-   "photo": ""
+   "photo": "assets/img/team/foto/jdesel.jpg"
   },
   {
    "wahlbezirk": 16,
@@ -182,7 +182,7 @@
     "Ortsteile"
    ],
    "gewaehlt": true,
-   "photo": ""
+   "photo": "assets/img/team/foto/retzlaff.jpg"
   },
   {
    "wahlbezirk": 17,
@@ -202,7 +202,7 @@
     "Finanzen"
    ],
    "gewaehlt": true,
-   "photo": ""
+   "photo": "assets/img/team/foto/knop.jpg"
   },
   {
    "wahlbezirk": 19,
@@ -214,7 +214,7 @@
     "Wirtschaft"
    ],
    "gewaehlt": true,
-   "photo": ""
+   "photo": "assets/img/team/foto/poppenberg.jpg"
   }
  ]
 }
