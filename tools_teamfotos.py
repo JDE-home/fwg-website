@@ -1,4 +1,4 @@
-"""Schneidet Porträts für die Team-Seite aus den Kandidatenbildern: python3 tools_teamfotos.py"""
+"""Schneidet Porträts für Team- und Kandidatenseite aus den Kandidatenbildern: python3 tools_teamfotos.py"""
 from pathlib import Path
 import cv2
 import numpy as np
@@ -12,7 +12,9 @@ FOTOS = {
     "hakenholt": ("wb13-achim-hakenholt", 588, 105), "populoh": ("wb14-thomas-populoh", 588, 112),
     "jdesel": ("wb15-jannik-desel", 542, 130), "retzlaff": ("wb16-thorsten-retzlaff", 595, 182),
     "knop": ("wb18-felix-knop", 577, 182), "poppenberg": ("wb19-bernhard-poppenberg", 612, 161),
+    "niebusch": ("wb03-ralf-niebusch", 535, 172),  # nur Kandidatenseite (kein Teammitglied)
 }
+UNTEN = {"niebusch": 660}  # unterer Rand des Ausschnitts, Standard 672 (darunter beginnt das orange Haken-Logo der Kachel)
 BREIT = {"fibbe", "hakenholt", "populoh", "soldat", "pickenaecker"}  # zweistellige Wahlbezirke
 ZIEL = Path("assets/img/team/foto")
 ZIEL.mkdir(parents=True, exist_ok=True)
@@ -26,7 +28,7 @@ for pid, (datei, cx, haar) in FOTOS.items():
     maske = np.zeros(im.shape[:2], "uint8")
     maske[70:185, x0:x1] = cv2.dilate(treffer, np.ones((9, 9), "uint8"))
     im = cv2.inpaint(im, maske, 7, cv2.INPAINT_TELEA)
-    oben, unten = max(20, haar - 58), 672
+    oben, unten = max(20, haar - 58), UNTEN.get(pid, 672)
     breite = int((unten - oben) * 220 / 260)
     links = min(max(155, cx - breite // 2), 955 - breite)
     bild = cv2.resize(im[oben:unten, links:links + breite], (440, 520), interpolation=cv2.INTER_AREA)

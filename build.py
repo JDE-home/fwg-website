@@ -402,7 +402,8 @@ pages["marienhospital-2026.html"] = ("Marienhospital","Die FWG Oelde zur Schlie√
 def cand_card(c):
     n = c["wahlbezirk"]
     badge = '<span class="cand-won">In den Rat gew√§hlt</span>' if c.get("gewaehlt") else ""
-    media = f'<img src="{c["photo"]}" alt="Foto {c["name"]}">' if c.get("photo") else f'<span class="cand-num" aria-hidden="true">{n}</span>'
+    media = (f'<img src="{c["photo"]}" alt="{c["name"]}" loading="lazy" decoding="async">' if c.get("photo")
+             else f'<span class="cand-num" aria-hidden="true">{n}</span><span class="cand-nofoto">Foto folgt</span>')
     pills = "".join(f'<span class="pill info">{t}</span>' for t in c.get("themes", []))
     text = c["statement"] if c.get("statement") else '<em class="muted">Zu diesem Wahlbezirk liegt keine Kernaussage vor.</em>'
     data = " ".join(c.get("themes", []))

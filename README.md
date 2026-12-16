@@ -26,11 +26,11 @@ Personen stehen in `people.json`, Kandidaten 2025 in `candidates.json`. Nach Än
 - `ausschuesse`: Liste von `[Filterschlüssel, Anzeigename, Art]`, Art ist `mitglied`, `vorsitz` oder `vertretung`. Gleiche Schlüssel erscheinen im selben Filter (z. B. `suenn` für Sünninghausen). Neue Filter ergänzt man in `TEAM_FILTER` in `build.py`.
 - optional `phone`, `email` (erscheinen auf der Karte), `bio`, `tag` (nur für Start- und Über-uns-Seite)
 
-Ein **Foto** ergänzt man als `assets/img/team/foto/<id>.jpg` (440 × 520 px, Hochformat, Gesicht im oberen Drittel). `build.py` nimmt es automatisch, sonst erscheinen die Initialen mit „Foto folgt“. `python3 tools_teamfotos.py` erzeugt die Ausschnitte aus den Kandidatenbildern (`pip install opencv-python-headless numpy`). Die Zeichnung von Karl-Friedrich Knop (`look` in `people.json`) erzeugt `python3 tools_avatars.py`.
+Ein **Foto** ergänzt man als `assets/img/team/foto/<id>.jpg` (440 × 520 px, Hochformat, Gesicht im oberen Drittel). `build.py` nimmt es automatisch, sonst erscheinen die Initialen mit „Foto folgt“. `python3 tools_teamfotos.py` erzeugt die Ausschnitte aus den Kandidatenbildern (`pip install opencv-python-headless numpy`), auch für Ralf Niebusch, der kein Teammitglied ist und nur auf der Kandidatenseite erscheint. Die Zeichnung von Karl-Friedrich Knop (`look` in `people.json`) erzeugt `python3 tools_avatars.py`.
 
 ### Kandidatenübersicht 2025 (versteckte Seite)
 
-`kandidaten-2025.html` erscheint nicht in Navigation oder Footer und ist per `noindex` ausgenommen. Erreichbar ist sie nur über die Karte „Wer hinter dem Programm steht“ im Abschnitt „Programm 2025“. Daten: Wahlbezirk, Name, Kernaussage, Themen, `gewaehlt` (true/false) und optional `photo` (Pfad zu einem Bild).
+`kandidaten-2025.html` erscheint nicht in Navigation oder Footer und ist per `noindex` ausgenommen. Erreichbar ist sie nur über die Karte „Wer hinter dem Programm steht“ im Abschnitt „Programm 2025“. Daten: Wahlbezirk, Name, Kernaussage, Themen, `gewaehlt` (true/false) und `photo` (Pfad zu einem Porträt aus `assets/img/team/foto/`). 15 von 19 Kandidaturen haben ein Foto; für WB 2, 6, 8 und 17 gibt es nur Textkacheln, dort zeigt die Karte die Wahlbezirk-Nummer und „Foto folgt“.
 
 ## Deployment auf Sliplane
 
