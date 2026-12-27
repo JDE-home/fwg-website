@@ -52,6 +52,10 @@ if ($ts <= 0 || (time() - intdiv($ts, 1000)) < (int)$cfg['min_seconds']) respond
 $rl = sys_get_temp_dir() . '/fwg_rl_' . hash('sha256', client_ip($cfg) . 'fwg-oelde');
 $hits = is_file($rl) ? array_values(array_filter(array_map('intval', file($rl, FILE_IGNORE_NEW_LINES) ?: []), fn($t) => $t > time() - 3600)) : [];
 if (count($hits) >= (int)$cfg['max_per_hour']) respond(429, 'Zu viele Nachrichten. Bitte versuchen Sie es später erneut.');
+// Gesamtgrenze über alle IPs
+$rlAll = sys_get_temp_dir() . '/fwg_rl_global';
+$hitsAll = is_file($rlAll) ? array_values(array_filter(array_map('intval', file($rlAll, FILE_IGNORE_NEW_LINES) ?: []), fn($t) => $t > time() - 3600)) : [];
+if (count($hitsAll) >= (int)$cfg['max_global_per_hour']) respond(429, 'Zu viele Nachrichten. Bitte versuchen Sie es später erneut.');
 
 // Felder
 $name = single_line(clean((string)($_POST['name'] ?? trim(($_POST['vorname'] ?? '') . ' ' . ($_POST['nachname'] ?? ''))), 120));
@@ -112,4 +116,6 @@ if ($result === false || $status < 200 || $status >= 300) {
 }
 $hits[] = time();
 @file_put_contents($rl, implode("\n", $hits));
+$hitsAll[] = time();
+@file_put_contents($rlAll, implode("\n", $hitsAll), LOCK_EX);
 respond(200, 'Vielen Dank! Ihre Nachricht ist bei uns angekommen. Wir melden uns bald bei Ihnen.');

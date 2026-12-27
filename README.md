@@ -53,6 +53,7 @@ Das `Dockerfile` baut auf `php:8.3-apache` auf. Es liefert die Seiten aus, führ
 | `ALLOWED_HOST` | nein | Erlaubter Host für Formular-Anfragen, falls er vom Aufruf-Host abweicht |
 | `TRUST_PROXY` | nein | Standard `1`: Client-IP für das Rate-Limit aus dem letzten `X-Forwarded-For`-Eintrag (der Proxy hängt ihn an) |
 | `CONTACT_MAX_PER_HOUR` | nein | Nachrichten pro IP und Stunde, Standard `5` |
+| `CONTACT_MAX_GLOBAL_PER_HOUR` | nein | Nachrichten insgesamt pro Stunde über alle IPs, Standard `30` |
 
 Änderungen an Variablen wirken nach einem Neustart bzw. neuen Deployment des Services.
 
