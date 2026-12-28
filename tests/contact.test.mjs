@@ -10,7 +10,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PHP_PORT = 18081, PHP_PORT_NOKEY = 18082, MOCK_PORT = 18083, PHP_PORT_NOTO = 18084;
+const PHP_PORT = 18081, PHP_PORT_NOKEY = 18082, MOCK_PORT = 18083, PHP_PORT_NOTO = 18084, PHP_PORT_GLOBAL = 18085;
 const TO = 'vorstand@example.org', FROM = 'FWG Oelde Website <kontakt@example.org>';
 const tmp = mkdtempSync(join(tmpdir(), 'fwg-test-'));
 const procs = [];
@@ -42,7 +42,8 @@ before(async () => {
   startPhp(PHP_PORT, { RESEND_API_KEY: 're_test', RESEND_API_URL: mockUrl, CONTACT_TO: TO, CONTACT_FROM: FROM });
   startPhp(PHP_PORT_NOKEY, { RESEND_API_KEY: '', RESEND_API_URL: mockUrl, CONTACT_TO: TO, CONTACT_FROM: FROM });
   startPhp(PHP_PORT_NOTO, { RESEND_API_KEY: 're_test', RESEND_API_URL: mockUrl, CONTACT_TO: '', CONTACT_FROM: '' });
-  await Promise.all([waitFor(PHP_PORT), waitFor(PHP_PORT_NOKEY), waitFor(PHP_PORT_NOTO)]);
+  startPhp(PHP_PORT_GLOBAL, { RESEND_API_KEY: 're_test', RESEND_API_URL: mockUrl, CONTACT_TO: 'to@example.org', CONTACT_FROM: 'Test <from@example.org>', CONTACT_MAX_GLOBAL_PER_HOUR: '2', TMPDIR: mkdtempSync(join(tmp, 'global-')) });
+  await Promise.all([waitFor(PHP_PORT), waitFor(PHP_PORT_NOKEY), waitFor(PHP_PORT_NOTO), waitFor(PHP_PORT_GLOBAL)]);
 });
 after(() => { procs.forEach((p) => p.kill()); mock.close(); rmSync(tmp, { recursive: true, force: true }); });
 
@@ -149,4 +150,9 @@ test('Ohne CONTACT_TO und CONTACT_FROM wird nichts versendet (kein StandardempfÃ
   const r = await post(valid(), { port: PHP_PORT_NOTO });
   assert.equal(r.status, 503); assert.match(r.json.message, /noch nicht eingerichtet/);
   assert.equal(resendCalls.length, 0);
+});
+
+test('Gesamtgrenze pro Stunde greift auch bei wechselnden IPs', async () => {
+  for (const ip of ['203.0.113.1', '203.0.113.2']) assert.equal((await post(valid(), { port: PHP_PORT_GLOBAL, headers: { 'X-Forwarded-For': ip } })).status, 200);
+  assert.equal((await post(valid(), { port: PHP_PORT_GLOBAL, headers: { 'X-Forwarded-For': '203.0.113.3' } })).status, 429);
 });

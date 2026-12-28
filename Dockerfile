@@ -7,10 +7,11 @@ FROM php:8.3-apache
 ENV ALLOW_INDEXING=true
 
 RUN a2enmod headers expires deflate rewrite \
- && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+ && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+ && printf "expose_php = Off\n" > "$PHP_INI_DIR/conf.d/zz-fwg.ini"
 
-COPY docker/apache.conf /etc/apache2/conf-available/fwg.conf
-RUN a2enconf fwg
+COPY docker/apache.conf /etc/apache2/conf-available/zz-fwg.conf
+RUN a2enconf zz-fwg
 
 # Website (siehe .dockerignore: Build-Werkzeuge, Rohdaten und Tests bleiben draußen)
 COPY . /var/www/html/
